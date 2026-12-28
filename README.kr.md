@@ -27,10 +27,6 @@
 2. [Releases](../../releases)에서 원하는 버전의 `Briefing-<버전>.zip`을 다운로드합니다.
 3. 압축을 풀어 나오는 `BepInEx` 폴더를 SPT 설치 루트(`EscapeFromTarkov.exe`가 있는 폴더)에 그대로 덮어씁니다.
    (`BepInEx/plugins/Briefing/...` 구조)
-
-   `lib` 폴더에는 지도를 그리는 Unity Vector Graphics 라이브러리와 그것을 쓰는 Briefing 부분이 `.bin` 파일로 들어 있습니다.
-   확장자만 다른 일반 .NET 어셈블리라서 BepInEx 가 시작할 때 불러오지 않고, 게임에 Vector Graphics 가 없을 때만 Briefing 이 직접
-   불러옵니다(DynamicMaps 가 깔려 있으면 DynamicMaps 가 넣은 사본을 씁니다). 자세한 내용은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
 4. 서버와 게임을 재시작합니다.
 
 ## 여는 법
@@ -180,7 +176,7 @@ FIR 표시·퀘스트 아이템 표시는 게임 보관함과 같은 그림을 �
 
 ## 설정
 
-BepInEx 설정 파일 `BepInEx/config/com.viper.briefing.cfg` 의 `Layout` 섹션:
+BepInEx 설정 파일 `BepInEx/config/com.viper.briefing.cfg`:
 
 | 항목 | 기본값 | 설명 |
 |---|---|---|
@@ -189,6 +185,7 @@ BepInEx 설정 파일 `BepInEx/config/com.viper.briefing.cfg` 의 `Layout` 섹�
 | `Bottom margin` | 40 | 아래쪽 메뉴 막대를 피하는 여백 |
 | `Left column width` | 0 | 퀘스트 목록 폭 (0 = 기본 540). 열 경계를 끌면 저장 |
 | `Right column width` | 0 | 오른쪽 열 폭 (0 = 기본 470). 열 경계를 끌면 저장 |
+| `Smooth edges` | true | 지도 가장자리를 매끄럽게 그립니다. 지도가 느리면 끄세요 |
 
 ## 알려진 한계
 
