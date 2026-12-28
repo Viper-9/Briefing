@@ -38,6 +38,13 @@ public class BossLineTests
     }
 
     [Fact]
+    public void Lab_variants_are_told_apart()
+    {
+        Assert.Equal("레이더 (일반) 84%", BossLine.Of(Boss("pmcBot", 84, onlyOn: "laboratory")));
+        Assert.Equal("레이더 (다크) 100%", BossLine.Of(Boss("pmcBot", 100, onlyOn: "laboratory_dark")));
+    }
+
+    [Fact]
     public void Rotating_boss_keeps_the_chance_and_says_rotating()
     {
         Assert.Equal("Goons (rotating) 35%", En(Boss("bossKnight", 35, rotating: true)));
