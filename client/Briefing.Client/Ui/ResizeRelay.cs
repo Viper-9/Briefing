@@ -8,6 +8,8 @@ namespace Briefing.Ui;
 // 오른쪽 열 폭이 바뀌면 격자만 다시 놓는 데 쓴다.
 internal sealed class ResizeRelay : MonoBehaviour
 {
+    public ResizeRelay(IntPtr pointer) : base(pointer) { }
+
     internal Action Resized;
     private bool _dirty;
 

@@ -1,3 +1,4 @@
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -62,7 +63,7 @@ internal sealed class ScreenTip
     }
 
     // 폭을 맞추고 켠 뒤 대상의 네 모서리(월드 좌표)를 돌려준다.
-    private Vector3[] Prepare(RectTransform target)
+    private Il2CppStructArray<Vector3> Prepare(RectTransform target)
     {
         var width = MinWidth;
         foreach (var t in new[] { Title, Kind, Alt, Count, Quests })
@@ -71,7 +72,7 @@ internal sealed class ScreenTip
         _tip.gameObject.SetActive(true);
         _tip.SetAsLastSibling();
         LayoutRebuilder.ForceRebuildLayoutImmediate(_tip);
-        var corners = new Vector3[4];
+        var corners = new Il2CppStructArray<Vector3>(4);
         target.GetWorldCorners(corners);
         return corners;
     }

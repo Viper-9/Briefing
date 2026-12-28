@@ -9,6 +9,8 @@ namespace Briefing.Ui;
 // HoverRelay 에는 휠·끌기 처리기가 없어서 마커 위에서 시작한 휠·끌기도 여기로 올라온다.
 internal sealed class MapInput : MonoBehaviour, IScrollHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
+    public MapInput(IntPtr pointer) : base(pointer) { }
+
     internal Action Resized;
     internal Action<PointerEventData> Wheel;
     internal Action<PointerEventData> DragStarted;

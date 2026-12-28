@@ -31,6 +31,8 @@ internal static class UiKit
         }
     }
 
+    internal static RectTransform NewRect(string name) => new GameObject(name).AddComponent<RectTransform>();
+
     internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.white;
 
     // 버튼 처리기와 그리기는 게임 이벤트 안에서 돌아서 예외가 새면 캐릭터 화면이 망가질 수 있다.

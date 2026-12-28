@@ -179,10 +179,10 @@ internal sealed class MapOverlays
 
     private void AddArea(AreaDraw a)
     {
-        var go = new GameObject("Area_" + a.N, typeof(RectTransform));
+        var rt = UiKit.NewRect("Area_" + a.N);
+        var go = rt.gameObject;
         go.layer = _areas.gameObject.layer;
         _spawned.Add(go);
-        var rt = (RectTransform)go.transform;
         rt.SetParent(_areas, false);
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;

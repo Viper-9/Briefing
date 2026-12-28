@@ -1,3 +1,4 @@
+using System;
 using EFT.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,6 +11,8 @@ namespace Briefing.Ui;
 // 고른 탭의 Selected 바탕은 그 위에 그려지므로 신경 쓰지 않아도 된다. 프리팹에는 붙이지 않는다.
 internal sealed class TabFeel : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
+    public TabFeel(IntPtr pointer) : base(pointer) { }
+
     private static readonly Color HoverBg = new Color(1f, 1f, 1f, 0.08f);
     // 맵 칩을 누르면 줄이 새로 만들어져 새 칩이 바로 마우스 올림을 받는다. 클릭 직후의 올림 소리는 거른다.
     private const float EnterSoundQuiet = 0.3f;
