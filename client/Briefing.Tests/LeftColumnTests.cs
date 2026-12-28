@@ -27,8 +27,8 @@ public class LeftColumnTests
 
         Assert.Equal("bigmap", m.SelectedKey);
         Assert.Equal(new[] { "bigmap", "factory4_day", "labyrinth" }, m.Chips.Select(c => c.Key));
-        Assert.Equal(new[] { "세관", "공장", "The Labyrinth" }, m.Chips.Select(c => c.Name));
-        Assert.Equal(new[] { 10, 14, 0 }, m.Chips.Select(c => c.Count));
+        Assert.Equal(new[] { "세관", "공장", "미궁" }, m.Chips.Select(c => c.Name));
+        Assert.Equal(new[] { 11, 16, 0 }, m.Chips.Select(c => c.Count));
         Assert.Equal(new[] { false, false, true }, m.Chips.Select(c => c.Dim));
         Assert.Equal(new[] { true, false, false }, m.Chips.Select(c => c.Selected));
     }
@@ -53,8 +53,8 @@ public class LeftColumnTests
         Assert.Equal(new[] { false, true, false }, m.Chips.Select(c => c.Selected));
         Assert.Equal(LeftColumn.HereKey, m.Here.Key);
         Assert.Equal("공장에서 진행", m.Here.Title);
-        Assert.Equal(2, m.Here.Count);
-        Assert.Equal(new[] { "Forklift Certified", "The Walls Have Eyes" }, m.Here.Rows.Select(r => r.Name));
+        Assert.Equal(4, m.Here.Count);
+        Assert.Equal(new[] { "Forklift Certified", "Health Care Privacy - Part 6", "One Less Loose End", "The Walls Have Eyes" }, m.Here.Rows.Select(r => r.Name));
         Assert.Null(m.Here.EmptyText);
     }
 
@@ -78,7 +78,7 @@ public class LeftColumnTests
     {
         var m = LeftColumn.Build(Active, "labyrinth");
 
-        Assert.Equal("The Labyrinth에서 진행", m.Here.Title);
+        Assert.Equal("미궁에서 진행", m.Here.Title);
         Assert.Equal(0, m.Here.Count);
         Assert.Equal("이 맵에서 진행할 퀘스트가 없습니다", m.Here.EmptyText);
     }
