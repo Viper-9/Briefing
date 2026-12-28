@@ -6,7 +6,7 @@ using Briefing.Core.Contract;
 namespace Briefing.Core.Screen;
 
 // Objective 는 이 묶음의 서버 목표(문구, 마커 원, 수치). Handover 는 건네주기 버튼이 있는 제출 줄.
-// Plain 은 게임 문구와 수치만 있는 줄(찾기, 스킬, 레이드 중 제출 등). Done 은 끝난 목표라 흐리게, 마커 자리에 체크.
+// Plain 은 게임 문구와 수치만 있는 줄(찾기, 스킬, 버튼 없는 제출 등). Done 은 끝난 목표라 흐리게, 마커 자리에 체크.
 public enum DetailLineKind
 {
     Objective,
@@ -77,7 +77,7 @@ public sealed class QuestDetailModel
         new QuestDetailModel(SectionKey, QuestId, Lines, CanTurnIn, kappa, lightkeeper);
 }
 
-// quest 는 서버 퀘스트이고 "제출" 묶음에서는 null. goals 가 null 이면 레이드 중이라 건네주기 버튼을 그리지 않는다.
+// quest 는 서버 퀘스트이고 "제출" 묶음에서는 null. goals 가 null 이면 게임 퀘스트를 못 읽은 것이라 건네주기 버튼을 그리지 않는다.
 // objectives 가 null 이면 게임을 못 읽은 것이라 서버 목표와 건네주기 줄만으로 그린다.
 // 스토리 챕터도 그렇게 그린다. 챕터의 게임 목표는 "하위 퀘스트 완료" 조건이라 아직 안 간 단계까지 드러난다.
 public static class QuestDetail
@@ -103,7 +103,7 @@ public static class QuestDetail
 
     // 임무 탭처럼 게임 순서대로 그린다. 끝난 목표는 Done.
     // 레이드 목표는 이 묶음의 서버 목표에 있을 때만 그린다(없으면 다른 맵 묶음 것).
-    // 제출은 goal 이 있으면(레이드 밖) 건네주기 줄, 없으면 Plain. 나머지는 서버 목표에 있으면 목표 줄, 없으면 Plain.
+    // 제출은 goal 이 있으면 건네주기 줄, 없으면 Plain. 나머지는 서버 목표에 있으면 목표 줄, 없으면 Plain.
     // 게임 목록에 없는 서버 목표는 원래 없어야 하지만 혹시 있으면 끝에 붙인다.
     private static List<DetailLine> FromGame(string questId, BriefingQuest quest, IReadOnlyList<HandoverGoal> goals,
         IReadOnlyList<GameObjective> objectives)
@@ -150,7 +150,7 @@ public static class QuestDetail
         return lines;
     }
 
-    // 게임 목표를 못 읽었을 때. 서버 목표 줄 다음에 건네주기 줄(레이드 중이면 없음).
+    // 게임 목표를 못 읽었을 때. 서버 목표 줄 다음에 건네주기 줄(goals 가 없으면 생략).
     private static List<DetailLine> Fallback(string questId, BriefingQuest quest, IReadOnlyList<HandoverGoal> goals)
     {
         var lines = quest == null

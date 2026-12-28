@@ -243,7 +243,7 @@ public class QuestExpandTests
     [Fact]
     public void Finds_without_goals_make_no_ready_section()
     {
-        // 레이드 중에는 goals 가 null 이라 찾기만 있어도 "제출" 묶음을 만들지 않는다.
+        // 게임 퀘스트를 못 읽으면 goals 가 null 이라 찾기만 있어도 "제출" 묶음을 만들지 않는다.
         Assert.Null(LeftColumn.Build(Active, "bigmap", null, finds: new[] { Find("a", "a1") }).Ready);
         Assert.Equal("a", LeftColumn.Build(Active, "bigmap", new HandoverGoal[0], finds: new[] { Find("a", "a1") }).Ready.Rows.Single().QuestId);
     }
@@ -408,7 +408,7 @@ public class QuestExpandTests
     {
         var objectives = new[] { Game("give", GameObjectiveKind.Handover, text: "Hand over", current: 1, target: 2, items: new[] { "Toolset" }) };
 
-        var line = QuestDetail.Build(LeftColumn.HereKey, "q", null, null, objectives).Lines.Single(); // goals null = 레이드 중
+        var line = QuestDetail.Build(LeftColumn.HereKey, "q", null, null, objectives).Lines.Single(); // goals null = 게임 퀘스트를 못 읽음
 
         Assert.Equal(DetailLineKind.Plain, line.Kind);
         Assert.False(line.ShowButton);
@@ -584,7 +584,7 @@ public class QuestExpandTests
     [Fact]
     public void No_goals_means_no_hand_icon_anywhere()
     {
-        var model = LeftColumn.Build(Active, "bigmap"); // goals null = 레이드 중
+        var model = LeftColumn.Build(Active, "bigmap"); // goals null = 게임 퀘스트를 못 읽음
 
         Assert.All(model.Here.Rows.Concat(model.Anywhere.Rows), r => Assert.False(r.HandInReady));
     }

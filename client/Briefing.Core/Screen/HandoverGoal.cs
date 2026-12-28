@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Briefing.Core.Screen;
 
 // 게임에서 읽은 제출 목표 하나. 서버 응답에는 없고 QuestBridge 가 게임 Quest·Condition 에서 옮겨 담는다.
-// Target 은 게임이 수치를 숨기는 목표(IsHiddenValue)면 null. Ready 는 게임의 제출 버튼이 켜지는 조건과 같다.
+// Target 은 게임이 수치를 숨기는 목표(IsHiddenValue)면 null. Ready 는 게임의 제출 버튼이 켜지는 조건과 같고 레이드 중에는 늘 거짓이다.
 // ItemNames 는 낼 아이템 이름이고 없으면 빈 목록.
 public sealed class HandoverGoal
 {

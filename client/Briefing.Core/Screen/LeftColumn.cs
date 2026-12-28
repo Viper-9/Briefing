@@ -100,9 +100,9 @@ public sealed class LeftColumnModel
     public string SelectedKey { get; }
     public QuestSection Here { get; }     // 맵이 하나도 없으면 null
     public QuestSection Anywhere { get; } // 퀘스트가 없으면 null 이라 묶음째 숨는다
-    public QuestSection Ready { get; }    // "제출". 레이드 중이거나 줄이 없으면 null
+    public QuestSection Ready { get; }    // "제출". 못 읽었거나 줄이 없으면 null
     public QuestDetailModel Expanded { get; } // 펼친 퀘스트가 보이는 묶음에 있을 때만
-    public QuestSection TurnIn { get; }   // "완료 가능", 맨 위. 레이드 중이거나 못 읽었거나 줄이 없으면 null
+    public QuestSection TurnIn { get; }   // "완료 가능", 맨 위. 못 읽었거나 줄이 없으면 null
 }
 
 // 맵 칩 줄과 왼쪽 열. 순서·마커·요약·수치는 서버 것을 그대로 쓰고 여기서는 모양만 바꾼다.
@@ -124,9 +124,9 @@ public static class LeftColumn
         return response.Maps.FirstOrDefault(m => m.Key == key);
     }
 
-    // goals 가 null 이면 레이드 중이라 건네주기 줄과 "제출" 묶음을 만들지 않는다.
+    // goals 가 null 이면 게임 퀘스트를 못 읽은 것이라 건네주기 줄과 "제출" 묶음을 만들지 않는다.
     // objectives 가 null 이면 게임 목표를 못 읽은 것이라 펼침은 서버 목표로만 그린다.
-    // turnIns 가 null 이면(레이드 중이거나 못 읽음) "완료 가능" 묶음이 없다.
+    // turnIns 가 null 이면(못 읽음) "완료 가능" 묶음이 없다.
     // finds 는 남은 찾기 목표. 건네주기가 숨어 있는 퀘스트도 "제출" 묶음에 넣으려고 쓴다.
     public static LeftColumnModel Build(BriefingResponse response, string preferredKey,
         IReadOnlyList<HandoverGoal> goals = null, string expandedSection = null, string expandedQuestId = null,

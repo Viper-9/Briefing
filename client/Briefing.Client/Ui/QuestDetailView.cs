@@ -20,19 +20,19 @@ internal sealed class QuestDetailView
     private readonly Action<string> _onOpenTasks;
     private readonly Action<string> _onTurnIn;
     private readonly Action<DetailLine> _onHandover;
-    private readonly Func<bool> _handoverBusy;
+    private readonly Func<bool> _canAct;
     private readonly Action<string, string> _onTrack;
     private readonly ScreenTip _tip; // 없으면 말풍선 없이 줄만 그린다
 
     internal QuestDetailView(Transform screenRoot, ScreenTip tip, Action<string> onOpenTasks, Action<string> onTurnIn, Action<DetailLine> onHandover,
-        Func<bool> handoverBusy, Action<string, string> onTrack)
+        Func<bool> canAct, Action<string, string> onTrack)
     {
         _tip = tip;
         _onTrack = onTrack;
         _onOpenTasks = onOpenTasks;
         _onTurnIn = onTurnIn;
         _onHandover = onHandover;
-        _handoverBusy = handoverBusy;
+        _canAct = canAct;
         _template = UiKit.Child(screenRoot, UiPaths.DetailTemplate).gameObject;
         var d = _template.transform;
         var objective = UiKit.Child(d, UiPaths.ObjectiveTemplate);
@@ -81,10 +81,10 @@ internal sealed class QuestDetailView
             // 한 줄이 실패해도 나머지 줄과 버튼은 그린다.
             var objectiveTemplate = UiKit.Child(d, UiPaths.ObjectiveTemplate).gameObject;
             var handoverTemplate = UiKit.Child(d, UiPaths.HandoverTemplate).gameObject;
-            var busy = _handoverBusy();
+            var canAct = _canAct();
             foreach (var line in model.Lines)
             {
-                if (line.ShowButton) UiKit.Guard("handover line", () => AddHandover(handoverTemplate, line, busy, tracked));
+                if (line.ShowButton) UiKit.Guard("handover line", () => AddHandover(handoverTemplate, line, canAct, tracked));
                 else UiKit.Guard("objective line", () => AddObjective(objectiveTemplate, line, tracked));
             }
             UiKit.Child(d, UiPaths.DetailObjectives).gameObject.SetActive(model.Lines.Count > 0);
@@ -99,6 +99,7 @@ internal sealed class QuestDetailView
                     var button = GameButtons.Clone(own.transform.parent, own.gameObject, TurnInWidth, ButtonHeight, FontSize)
                         ?? DetailButton.Own(own, UiKit.Get<TMP_Text>(d, UiPaths.TurnInLabel));
                     button.SetText(Texts.TurnIn);
+                    button.Interactable = canAct;
                     button.OnClick(() => UiKit.Guard("turn in", () => _onTurnIn(questId)));
                 });
             UiKit.Guard("open-tasks button", () =>
@@ -207,8 +208,8 @@ internal sealed class QuestDetailView
         items.text = text ?? "";
     }
 
-    // 지금 낼 수 있고 다른 제출이 진행 중이 아닐 때만 버튼을 누를 수 있다.
-    private void AddHandover(GameObject template, DetailLine line, bool busy, TrackedSet tracked)
+    // 지금 낼 수 있을 때만 버튼을 누를 수 있다. 레이드 중이거나 다른 제출이 진행 중이면 보이기만 한다.
+    private void AddHandover(GameObject template, DetailLine line, bool canAct, TrackedSet tracked)
     {
         var go = UnityEngine.Object.Instantiate(template, template.transform.parent, false);
         go.name = "Handover_" + line.ConditionId;
@@ -231,7 +232,7 @@ internal sealed class QuestDetailView
             give = DetailButton.Own(own, UiKit.Get<TMP_Text>(t, UiPaths.HandoverGiveLabel));
             give.SetText(Texts.Handover);
         }
-        give.Interactable = line.Ready && !busy;
+        give.Interactable = line.Ready && canAct;
         give.OnClick(() => UiKit.Guard("handover", () => _onHandover(line)));
     }
 }

@@ -31,7 +31,8 @@ internal sealed class QuestBridge
     // 제출 중에는(선택 창 포함) 모든 "건네주기" 버튼을 막는다. 게임의 _performingAction 과 같은 역할.
     internal bool Busy { get; private set; }
 
-    private bool CanHandover => CanHandoverOn(_screen);
+    // 목록은 레이드 중에도 읽는다. 이 값이 거짓이면 "건네주기"와 "완료하러 가기" 버튼만 막는다.
+    internal bool CanHandover => CanHandoverOn(_screen);
 
     // 건네주기나 상인 화면 열기를 해도 되는지. TraderJump.Open 도 이 판정을 쓴다.
     // 매칭 중에는 InRaid 가 거짓이고 컨트롤러도 메뉴용인데, 게임이 캐릭터 화면을 IsInventoryBlocked 로 열어 임무 탭 버튼을 막는다.
@@ -47,13 +48,15 @@ internal sealed class QuestBridge
         catch (Exception) { return false; }
     }
 
-    // 진행 중 퀘스트의 남은 제출 목표. 레이드 중이면 null, 낼 것이 없거나 못 읽으면 빈 목록.
+    // 진행 중 퀘스트의 남은 제출 목표. 컨트롤러가 없으면 null, 낼 것이 없거나 읽다 실패하면 빈 목록.
+    // 레이드 중에는 상인에게 낼 수 없으니 지닌 아이템과 관계없이 Ready 를 끈다.
     internal IReadOnlyList<HandoverGoal> Goals()
     {
         try
         {
-            if (!CanHandover) return null;
             var controller = GameRefs.QuestControllerOf(_screen);
+            if (controller?.Quests == null) return null;
+            var canHandover = CanHandover;
             var goals = new List<HandoverGoal>();
             foreach (var quest in controller.Quests)
             {
@@ -64,7 +67,7 @@ internal sealed class QuestBridge
                     if (!quest.ProgressCheckers.TryGetValue(condition, out var checker)) continue;
                     goals.Add(new HandoverGoal(quest.Id, quest.Template.Name, quest.Template.TraderId, condition.id.ToString(),
                         condition.FormattedDescription, checker.CurrentValue, condition.IsHiddenValue ? (double?)null : condition.value,
-                        Ready(controller, quest, condition), ItemNames(condition)));
+                        canHandover && Ready(controller, quest, condition), ItemNames(condition)));
                 }
             }
             return goals;
@@ -78,13 +81,13 @@ internal sealed class QuestBridge
     }
 
     // 진행 중 퀘스트의 남은 찾기 목표. 건네주기가 찾기를 끝내야 보이는 퀘스트도 "제출" 묶음에 넣으려고 Goals 와 같은 조건으로 읽는다.
-    // 레이드 중이거나 못 읽으면 null.
+    // 못 읽으면 null.
     internal IReadOnlyList<FindGoal> Finds()
     {
         try
         {
-            if (!CanHandover) return null;
             var controller = GameRefs.QuestControllerOf(_screen);
+            if (controller?.Quests == null) return null;
             var finds = new List<FindGoal>();
             foreach (var quest in controller.Quests)
             {
@@ -108,13 +111,13 @@ internal sealed class QuestBridge
     }
 
     // 상인에게 보고만 하면 되는 퀘스트(AvailableForFinish). 메뉴 상인 화면에서 끝내므로 Goals 와 같은 조건으로 거른다.
-    // 레이드 중이거나 못 읽으면 null.
+    // 레이드 중 목표를 다 채운 퀘스트도 들어온다. 못 읽으면 null.
     internal IReadOnlyList<TurnInQuest> TurnIns()
     {
         try
         {
-            if (!CanHandover) return null;
             var controller = GameRefs.QuestControllerOf(_screen);
+            if (controller?.Quests == null) return null;
             var list = new List<TurnInQuest>();
             foreach (var quest in controller.Quests)
             {
@@ -200,7 +203,7 @@ internal sealed class QuestBridge
         }
     }
 
-    // 서버 objectives 에 오는 레이드 목표 4종, 제출 2종, 그 밖.
+    // 서버 objectives 에 오는 레이드 목표 5종, 제출 2종, 그 밖.
     private static GameObjectiveKind KindOf(Condition condition)
     {
         switch (condition)
@@ -209,6 +212,7 @@ internal sealed class QuestBridge
             case ConditionLeaveItemAtLocation _:
             case ConditionPlaceBeacon _:
             case ConditionVisitPlace _:
+            case ConditionLocationTrigger _:
                 return GameObjectiveKind.Raid;
             case ConditionHandoverItem _:
             case ConditionWeaponAssembly _:
@@ -247,9 +251,17 @@ internal sealed class QuestBridge
     private static bool InRaidOnlyTrader(Quest quest) =>
         Singleton<GlobalConfiguration>.Instance.TradersSettings.TryGetValue(quest.Template.TraderId, out var s) && s.AvailableInRaid;
 
-    // Goals, TurnIns, HandoverAsync 가 같이 쓴다.
+    // Goals, Finds, TurnIns, HandoverAsync 가 같이 쓴다.
     private static bool IsMenuQuest(QuestController controller, Quest quest, EQuestStatus status) =>
-        quest?.Template != null && quest.QuestStatus == status && controller.IsQuestForCurrentProfile(quest) && !InRaidOnlyTrader(quest);
+        quest?.Template != null && quest.QuestStatus == status && controller.IsQuestForCurrentProfile(quest) && !InRaidOnlyTrader(quest)
+        && HasName(quest);
+
+    // 스토리 단계 같은 게임 내부 퀘스트는 이름이 비어 있고 임무 목록에도 없다. 로케일에 없는 이름은 키가 그대로 온다.
+    private static bool HasName(Quest quest)
+    {
+        var name = quest.Template.Name;
+        return !string.IsNullOrWhiteSpace(name) && !string.Equals(name, quest.Template.NameLocaleKey, StringComparison.OrdinalIgnoreCase);
+    }
 
     // 무기 조립 목표에 낼 수 있는 아이템
     private static Item[] AssemblyItems(Profile profile, ConditionWeaponAssembly assembly) =>
