@@ -84,11 +84,12 @@ internal static class ItemIcons
         var tpl = item.StringTemplateId;
         if (Apply(image, icon)) return null;
         var clock = Stopwatch.StartNew();
-        return icon.Changed.Subscribe(() => UiKit.Guard("item icon", () =>
+        var off = icon.Changed.Subscribe(new Action(() => UiKit.Guard("item icon", () =>
         {
             if (!Apply(image, icon) || !Logged.Add(tpl)) return;
             Log.Info($"item icon {tpl}: arrived after {clock.ElapsedMilliseconds} ms, sprite {icon.Sprite.rect.width}x{icon.Sprite.rect.height}");
-        }));
+        })));
+        return () => off.Invoke();
     }
 
     private static bool Apply(Image image, ItemIcon icon)

@@ -179,6 +179,8 @@ internal sealed class RightColumnView
             _scroll.verticalNormalizedPosition = 1f;
             _drawnTab = tab;
         }
+        // 접어서 내용이 짧아지면 ScrollRect 가 위치를 다음 프레임에야 맞춰 한 프레임 어긋나 보인다. 레이아웃을 지금 끝내 같은 프레임에 맞추게 한다.
+        else LayoutRebuilder.ForceRebuildLayoutImmediate(_scrollArea);
     }
 
     // 응답이 없을 때는 counts 로 탭 숫자도 지운다.

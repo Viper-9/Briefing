@@ -2,38 +2,37 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using System.Threading.Tasks;
 using Briefing.Core.Screen;
 using Briefing.Game;
 using Briefing.Patches;
 using Briefing.Ui;
 using EFT.UI;
-using HarmonyLib;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Briefing.Tab;
 
 // InventoryScreen 에 붙는 컴포넌트. 화면이 열릴 때마다 탭이 없으면 만들고 게임 탭과의 선택을 이어 준다.
-// 브리핑은 탭 줄에 따로 보이지 않고 임무 탭 드롭다운(TabDropdown)에서 고른다. 선택에 쓰는 브리핑 탭은 숨겨 두고 그대로 쓴다.
-// 브리핑 탭은 게임 TabGroup 배열 밖이라 그룹이 모른다. 그래서 브리핑을 고르면 TabGroup.TryHide() 로 게임 탭을 내린 뒤 Select 하고,
-// 게임 탭을 누르면 그룹이 그 탭을 고르게 두고 OnSelectionChanged 를 들어 브리핑 탭만 내린다.
-// 클릭 없이 게임 탭이 열리는 경우(다른 모드가 그룹을 바로 부를 때)는 TabSelectPatch 로 Tab.Select 를 들어 내린다.
+// 브리핑은 탭 줄에 따로 보이지 않고 임무 탭 드롭다운(TabDropdown)에서 고른다. 게임 TabGroup 은 브리핑을 모르므로
+// 브리핑을 고르면 TabGroup.TryHide() 로 게임 탭을 내린 뒤 패널을 켜고, 게임 탭이 열리기 직전에 TabSelectPatch 로 알아채 패널을 내린다.
 internal sealed class BriefingTabHost : MonoBehaviour
 {
-    private const string TabName = "BriefingTab";
     private const string PanelName = "BriefingPanel";
-    private static readonly FieldInfo TabsField = AccessTools.Field(typeof(InventoryScreen), "_tabs");
 
-    // Plugin.Awake 가 정한다. 탭을 만들 때마다 새 뷰 하나를 받는다.
+    public BriefingTabHost(IntPtr pointer) : base(pointer) { }
+
+    // 탭을 만들 때마다 새 뷰 하나를 받는다.
     internal static Func<IBriefingView> ViewFactory = () => new BundleBriefingView();
 
     internal GameObject Panel { get; private set; }
 
     private InventoryScreen _screen;
-    private global::Tab _tab;
     private IBriefingView _view;
     private readonly List<global::Tab> _nativeTabs = new();
+    private ITabController _tasksController; // 브리핑을 보는 동안 임무 탭에서 떼어 둔 것
     private bool _busy;
     private TabDropdown _dropdown;
 
@@ -63,13 +62,13 @@ internal sealed class BriefingTabHost : MonoBehaviour
         try { returnToBriefing = TraderJump.TakeReturnRequest(); }
         catch (Exception e) { Log.Warn($"turn in: return request read failed: {e.Message}"); }
 
-        // ShowWithTab 코루틴이 탭 컨트롤러를 Init 할 때까지 최대 120프레임 기다린다.
+        // 게임이 탭을 다 만들 때까지(ShowWithTab) 최대 120프레임 기다린다.
         var created = false;
         for (var frame = 0; frame < 120 && !created; frame++)
         {
             yield return null;
             if (frame < 2) continue;
-            if (TabsField.GetValue(_screen) == null || _screen._tabDictionary == null) continue;
+            if (_screen._tabs == null || _screen._tabDictionary == null) continue;
             try
             {
                 created = EnsureCreated();
@@ -92,25 +91,25 @@ internal sealed class BriefingTabHost : MonoBehaviour
             RestoreContent(null);
             yield break;
         }
-        if (returnToBriefing) yield return ReturnToBriefing();
+        if (returnToBriefing) yield return StartCoroutine(ReturnToBriefing());
         SettleHold();
         RestoreContent(null); // 어떻게 끝났든 가린 채로 두지 않는다
     }
 
-    // 사용자가 누른 것처럼 HandlePointerClick 으로 브리핑 탭을 고른다. 내용 영역은 Show 때 가려 두었으니
+    // 브리핑 탭을 다시 고른다. 내용 영역은 Show 때 가려 두었으니
     // 게임이 기억한 탭은 보이지 않는다. 패널이 켜지는 프레임에 가린 것을 되돌린다(최대 2초).
     private IEnumerator ReturnToBriefing()
     {
         yield return null;
         try
         {
-            if (TasksPanel.InRaid() || _tab == null || Panel == null)
+            if (RaidInfo.InRaid() || Panel == null)
             {
                 Log.Warn("turn in: return to briefing tab failed (in raid or no tab)");
                 RestoreContent(null);
                 yield break;
             }
-            if (!Panel.activeSelf) _tab.HandlePointerClick(false);
+            PickBriefing();
         }
         catch (Exception e)
         {
@@ -148,9 +147,9 @@ internal sealed class BriefingTabHost : MonoBehaviour
     {
         try
         {
-            if (!TraderJump.PeekReturnRequest() || TasksPanel.InRaid()) return;
+            if (!TraderJump.PeekReturnRequest() || RaidInfo.InRaid()) return;
             // 탭 그룹의 첫 Show 를 맡아 두면 게임 탭이 아예 그려지지 않는다. 아래 CanvasGroup 가리기는 그게 안 될 때를 위한 것이다.
-            if (TabsField.GetValue(_screen) is TabGroup tabs) TabReturnPatch.Arm(tabs);
+            if (_screen._tabs != null) TabReturnPatch.Arm(_screen._tabs);
             var container = _screen != null && _screen._tasksScreen != null ? _screen._tasksScreen.transform.parent : null;
             if (container == null) return;
             var group = container.GetComponent<CanvasGroup>();
@@ -216,22 +215,19 @@ internal sealed class BriefingTabHost : MonoBehaviour
 
     private bool EnsureCreated()
     {
-        if (!_screen._tabDictionary.TryGetValue(EInventoryTab.Notes, out var notes) || notes == null) return false;
+        if (!_screen._tabDictionary.TryGetValue(EInventoryTab.Quests, out var notes) || notes == null) return false;
 
-        if (_tab == null)
+        if (_dropdown == null)
         {
             _dropdown = TabDropdown.Create(notes, () => Panel != null && Panel.activeSelf, TasksShown, PickTasks, PickBriefing);
-            // 탭 줄에 놓지 않고 메뉴 밑에 꺼 둔다. 탭 줄을 배치하는 다른 모드가 세지 않는다.
-            _tab = TabClone.Make(notes, _dropdown.Root, TabName, null);
-            _tab.OnSelectionChanged += OnOurSelectionChanged;
             CreatePanel();
             Log.Info($"briefing tab created (inRaid={InRaid()})");
         }
 
-        _tab.Init(new BriefingTabController(Panel, _view, ApplyLayout));
-        _tab.SetInteractable(true);
-        _tab.UpdateVisual(false);
         HideNow();
+        // 게임은 화면을 열 때마다 컨트롤러를 새로 넣는다. 그러지 않았을 때만 떼어 둔 것을 돌려준다.
+        if (notes.Controller == null) ReturnTasksController();
+        _tasksController = null;
         RefreshDropdown(); // 게임 언어가 바뀌었을 수 있다
         SubscribeNativeTabs();
         return true;
@@ -253,24 +249,19 @@ internal sealed class BriefingTabHost : MonoBehaviour
     private void PickTasks()
     {
         if (Panel != null && !Panel.activeSelf && TasksShown()) return;
-        if (_screen._tabDictionary.TryGetValue(EInventoryTab.Notes, out var notes) && notes != null) notes.HandlePointerClick(false);
+        if (_screen._tabDictionary.TryGetValue(EInventoryTab.Quests, out var notes) && notes != null) notes.HandlePointerClick(false);
     }
 
     private void PickBriefing()
     {
-        if (_tab != null && Panel != null && !Panel.activeSelf) _tab.HandlePointerClick(false);
+        if (_busy || Panel == null || Panel.activeSelf) return;
+        _ = SelectOursAsync();
     }
 
     // 로그용이라 실패하면 null.
     private bool? InRaid()
     {
-        try
-        {
-            var controller = GameRefs.ScreenControllerOf(_screen);
-            if (controller == null) return null;
-            var inRaid = AccessTools.Property(controller.GetType(), "InRaid");
-            return inRaid?.GetValue(controller) as bool?;
-        }
+        try { return _screen.ScreenController?.InRaid; }
         catch { return null; }
     }
 
@@ -279,16 +270,10 @@ internal sealed class BriefingTabHost : MonoBehaviour
     {
         try
         {
-            if (_tab != null)
-            {
-                _tab.OnSelectionChanged -= OnOurSelectionChanged;
-                Destroy(_tab.gameObject);
-            }
             if (_dropdown != null) Destroy(_dropdown.gameObject);
             if (Panel != null) Destroy(Panel);
         }
         catch (Exception e) { Log.Warn($"discard partial briefing tab failed: {e.Message}"); }
-        _tab = null;
         _dropdown = null;
         Panel = null;
         _view = null;
@@ -298,7 +283,8 @@ internal sealed class BriefingTabHost : MonoBehaviour
     {
         // 임무 화면(_tasksScreen)과 같은 부모·같은 영역에 둔다.
         var tasks = (RectTransform)_screen._tasksScreen.transform;
-        var panel = new GameObject(PanelName, typeof(RectTransform), typeof(CanvasGroup));
+        var panel = UiKit.NewRect(PanelName).gameObject;
+        panel.AddComponent<CanvasGroup>();
         Panel = panel; // Build 가 실패해도 DiscardPartial 이 치울 수 있게 먼저 둔다
         panel.transform.SetParent(tasks.parent, false);
         var rt = (RectTransform)panel.transform;
@@ -330,10 +316,10 @@ internal sealed class BriefingTabHost : MonoBehaviour
         try
         {
             if (parent != null && _screen._tabDictionary != null
-                && _screen._tabDictionary.TryGetValue(EInventoryTab.Notes, out var notes) && notes != null
+                && _screen._tabDictionary.TryGetValue(EInventoryTab.Quests, out var notes) && notes != null
                 && notes.transform.parent is RectTransform row)
             {
-                var corners = new Vector3[4];
+                var corners = new Il2CppStructArray<Vector3>(4); // C# 배열은 복사본이 넘어가 값이 채워지지 않는다
                 row.GetWorldCorners(corners);
                 tabBottom = corners.Min(c => parent.InverseTransformPoint(c).y);
             }
@@ -366,41 +352,26 @@ internal sealed class BriefingTabHost : MonoBehaviour
     private void SubscribeNativeTabs()
     {
         UnsubscribeNativeTabs();
-        _nativeTabs.AddRange(_screen._tabDictionary.Values.Where(t => t != null).Distinct());
-        foreach (var t in _nativeTabs)
+        foreach (var t in _screen._tabDictionary.Values)
         {
-            t.OnSelectionChanged += OnNativeSelectionChanged;
-            TabSelectPatch.Register(t, OnNativeShown);
+            if (t == null) continue;
+            _nativeTabs.Add(t);
+            TabSelectPatch.Register(t, OnNativeShowing);
         }
-        if (_screen._tabDictionary.TryGetValue(EInventoryTab.Notes, out var notes) && notes != null)
-            TabDeselectPatch.Register(notes, TasksHidden);
     }
-
-    private bool TasksHidden() => _screen != null && _screen._tasksScreen != null && !_screen._tasksScreen.gameObject.activeSelf;
 
     private void UnsubscribeNativeTabs()
     {
-        foreach (var t in _nativeTabs)
-        {
-            TabSelectPatch.Unregister(t);
-            TabDeselectPatch.Unregister(t);
-            if (t != null) t.OnSelectionChanged -= OnNativeSelectionChanged;
-        }
+        foreach (var t in _nativeTabs) TabSelectPatch.Unregister(t);
         _nativeTabs.Clear();
     }
 
-    // 클릭 이벤트 없이 게임 탭이 열린 경우(다른 모드의 탭 전환 단축키 등). 클릭이면 OnNativeSelectionChanged 가 먼저 내려서 여기서는 할 일이 없다.
-    private void OnNativeShown()
+    // 클릭이든 다른 모드의 탭 전환 단축키든 게임 탭이 화면을 열기 직전에 온다.
+    private void OnNativeShowing()
     {
         if (_dropdown != null) _dropdown.Close();
-        if (Panel == null || !Panel.activeSelf) return;
-        _ = DeselectOursAsync();
-    }
-
-    private void OnOurSelectionChanged(global::Tab tab, bool shouldSelect)
-    {
-        if (!shouldSelect || _busy) return;
-        _ = SelectOursAsync();
+        ReturnTasksController();
+        HideNow();
     }
 
     private async Task SelectOursAsync()
@@ -408,14 +379,16 @@ internal sealed class BriefingTabHost : MonoBehaviour
         _busy = true;
         try
         {
-            var group = (TabGroup)TabsField.GetValue(_screen);
-            if (group != null && !await group.TryHide()) return;
+            var group = _screen._tabs;
+            if (group != null && !await group.TryHide().AsManaged()) return;
             // 브리핑은 임무 탭 자리의 화면이라 그룹에도 임무 탭을 고른 것으로 둔다. 안 그러면 _selectedTab 이 드롭다운을 열기 전 탭(예: 지도)으로
             // 남아, 그 값을 기준으로 탭을 넘기는 모드(탭 전환 단축키 등)가 엉뚱한 탭으로 가고 화면을 닫을 때 LastSelectedTab 도 그 탭이 된다.
-            // 다음 탭 전환 때 그룹이 임무 탭을 Deselect 해도, 임무 화면이 꺼져 있으면 TabDeselectPatch 가 TasksScreen.Close 를 건너뛴다.
-            if (group != null && _screen._tabDictionary.TryGetValue(EInventoryTab.Notes, out var notes) && notes != null)
+            if (group != null && _screen._tabDictionary.TryGetValue(EInventoryTab.Quests, out var notes) && notes != null)
+            {
                 group._selectedTab = notes;
-            _tab.Select();
+                TakeTasksController(notes);
+            }
+            ShowPanel();
         }
         catch (Exception e)
         {
@@ -428,28 +401,41 @@ internal sealed class BriefingTabHost : MonoBehaviour
         }
     }
 
-    private void OnNativeSelectionChanged(global::Tab tab, bool shouldSelect)
+    // 다음 탭 전환 때 그룹이 임무 탭을 Deselect 하면 TasksScreen.Close 가 불리는데, 한 번도 열리지 않은 임무 화면이면
+    // NullReferenceException 이 나고 TabGroup 의 _isChangingSelection 이 true 로 남아 탭이 바뀌지 않는다.
+    // Tab.Deselect 는 컨트롤러가 없으면 닫기를 건너뛰므로, 브리핑을 보는 동안 떼어 두고 임무 탭이 다시 열리기 직전에 돌려준다.
+    private void TakeTasksController(global::Tab notes)
     {
-        if (shouldSelect && _dropdown != null) _dropdown.Close();
-        if (!shouldSelect || Panel == null || !Panel.activeSelf) return;
-        _ = DeselectOursAsync();
+        if (notes.Controller == null) return;
+        _tasksController = notes.Controller;
+        notes.Controller = null;
     }
 
-    private async Task DeselectOursAsync()
+    private void ReturnTasksController()
     {
-        try { await _tab.Deselect(); }
-        catch (Exception e) { Log.Warn($"deselect briefing failed: {e.Message}"); HideNow(); }
+        if (_tasksController == null) return;
+        if (_screen != null && _screen._tabDictionary != null
+            && _screen._tabDictionary.TryGetValue(EInventoryTab.Quests, out var notes) && notes != null && notes.Controller == null)
+            notes.Controller = _tasksController;
+        _tasksController = null;
+    }
+
+    private void ShowPanel()
+    {
+        ApplyLayout();
+        Panel.SetActive(true);
+        Canvas.ForceUpdateCanvases();
+        LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)Panel.transform);
+        try { _view.OnShown(); }
+        catch (Exception e) { Log.Error($"briefing view OnShown failed: {e}"); }
     }
 
     private void HideNow()
     {
-        if (Panel != null && Panel.activeSelf)
-        {
-            Panel.SetActive(false);
-            try { _view?.OnHidden(); }
-            catch (Exception e) { Log.Error($"briefing view OnHidden failed: {e}"); }
-        }
-        if (_tab != null) _tab.UpdateVisual(false);
+        if (Panel == null || !Panel.activeSelf) return;
+        Panel.SetActive(false);
+        try { _view?.OnHidden(); }
+        catch (Exception e) { Log.Error($"briefing view OnHidden failed: {e}"); }
     }
 
     // 캐릭터 화면이 닫히면 패널도 닫고 구독을 푼다. 다음 Show 에서 다시 붙는다.
@@ -465,6 +451,5 @@ internal sealed class BriefingTabHost : MonoBehaviour
     private void OnDestroy()
     {
         RestoreContent(null);
-        if (_tab != null) _tab.OnSelectionChanged -= OnOurSelectionChanged;
     }
 }

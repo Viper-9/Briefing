@@ -104,16 +104,16 @@ public class RaidProgressTests
     {
         var r = Active();
 
-        // Hobby Club(세관 목표 4개 0/1) 중 둘을 끝냄, 하나는 값만 오르고 끝나지 않음. anywhere 쪽 Hobby Club 은 다른 conditionId 라 그대로.
+        // Hobby Club(세관 목표 5개 0/1) 중 둘을 끝냄, 하나는 값만 오르고 끝나지 않음. anywhere 쪽 Hobby Club 은 다른 conditionId 라 그대로.
         var applied = LiveProgress.Apply(r, Live(
             new LiveObjective("685e95c44b14e68996ad6590", 1, true),
             new LiveObjective("685e95d28ba62d57a3235675", 0, true),  // 게임이 끝났다고 하면 수치가 덜 차도 꽉 찬 것으로
             new LiveObjective("685e95def338135da83ff978", 0, false)));
 
         var quest = applied.Maps.Single(m => m.Key == "bigmap").Quests.Single(q => q.QuestId == "684009026ceedc792c09b2a7");
-        Assert.Equal(new[] { true, true, false, false }, quest.Objectives.Select(o => o.Done));
+        Assert.Equal(new[] { false, true, true, false, false }, quest.Objectives.Select(o => o.Done));
         Assert.Equal(2, quest.Current);
-        Assert.Equal(4, quest.Target);
+        Assert.Equal(5, quest.Target);
         Assert.Same(r.Anywhere, applied.Anywhere);
     }
 
@@ -149,9 +149,28 @@ public class RaidProgressTests
         Assert.Contains("6840714469caa738cc1225c3", ids);  // 아무 맵에서나 Hobby Club
         Assert.Contains("60e740b8b567ff641b129573", ids);  // 아무 맵에서나
         Assert.DoesNotContain("669fafa09a13dcb8bf66e6bd", ids); // 공장 묶음은 읽지 않는다
-        Assert.Equal(20, ids.Count); // 세관 목표 10개 + anywhere 목표 10개
+        Assert.Equal(21, ids.Count); // 세관 목표 11개 + anywhere 목표 10개
         Assert.Equal(14, targets.QuestIds.Count); // 세관 7 + anywhere 8 - 둘 다에 있는 Hobby Club 1
         Assert.DoesNotContain("669fa394e0c9f9fafa082897", targets.QuestIds); // 공장 Forklift Certified
         Assert.Empty(LiveProgress.Targets(null, null).ConditionIds);
+    }
+
+    // 스토리 챕터의 목표는 게임에서 챕터가 아니라 하위 퀘스트에 속한다.
+    [Fact]
+    public void Story_objectives_are_read_from_their_game_quest()
+    {
+        var json = @"{""schemaVersion"":1,""maps"":[],""anywhere"":{""quests"":[
+            {""questId"":""chapter"",""name"":""A"",""current"":0,""target"":3,""objectives"":[{""conditionId"":""c1"",""text"":""t"",""current"":0,""target"":3,""gameQuestId"":""step""}]},
+            {""questId"":""plain"",""name"":""B"",""current"":0,""target"":3,""objectives"":[{""conditionId"":""c2"",""text"":""t"",""current"":0,""target"":3}]}]}}";
+        var r = BriefingParser.Parse(json).Response;
+
+        var targets = LiveProgress.Targets(null, r.Anywhere);
+        var applied = LiveProgress.Apply(r, Live(new LiveObjective("c1", 2, false)));
+
+        Assert.Equal(new[] { "plain", "step" }, targets.QuestIds.OrderBy(id => id));
+        Assert.Equal(new[] { "c1", "c2" }, targets.ConditionIds.OrderBy(id => id));
+        var chapter = applied.Anywhere.Quests[0];
+        Assert.Equal(2, chapter.Current);
+        Assert.Equal("step", chapter.Objectives[0].GameQuestId); // 덮어쓴 사본에도 남는다
     }
 }

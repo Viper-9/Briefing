@@ -9,6 +9,7 @@ using EFT;
 using EFT.InventoryLogic;
 using EFT.Quests;
 using EFT.UI;
+using SPTushonka.Reflection.Il2Cpp;
 
 namespace Briefing.Game;
 
@@ -30,7 +31,8 @@ internal sealed class QuestBridge
     // 제출 중에는(선택 창 포함) 모든 "건네주기" 버튼을 막는다. 게임의 _performingAction 과 같은 역할.
     internal bool Busy { get; private set; }
 
-    private bool CanHandover => CanHandoverOn(_screen);
+    // 목록은 레이드 중에도 읽는다. 이 값이 거짓이면 "건네주기"와 "완료하러 가기" 버튼만 막는다.
+    internal bool CanHandover => CanHandoverOn(_screen);
 
     // 건네주기나 상인 화면 열기를 해도 되는지. TraderJump.Open 도 이 판정을 쓴다.
     // 매칭 중에는 InRaid 가 거짓이고 컨트롤러도 메뉴용인데, 게임이 캐릭터 화면을 IsInventoryBlocked 로 열어 임무 탭 버튼을 막는다.
@@ -39,21 +41,22 @@ internal sealed class QuestBridge
     {
         try
         {
-            if (TasksPanel.InRaid() || !(GameRefs.QuestControllerOf(screen) is QuestControllerClientBackend)) return false;
+            if (InGameStatus.InRaid || !(GameRefs.QuestControllerOf(screen) is QuestControllerClientBackend)) return false;
             var controller = GameRefs.InventoryScreenControllerOf(screen);
             return controller != null && !controller.IsInventoryBlocked;
         }
         catch (Exception) { return false; }
     }
 
-    // 진행 중 퀘스트의 남은 제출 목표. 레이드 중이면 null, 낼 것이 없거나 못 읽으면 빈 목록.
+    // 진행 중 퀘스트의 남은 제출 목표. 컨트롤러가 없으면 null, 낼 것이 없거나 읽다 실패하면 빈 목록.
+    // 레이드 중에는 상인에게 낼 수 없으니 지닌 아이템과 관계없이 Ready 를 끈다.
     internal IReadOnlyList<HandoverGoal> Goals()
     {
         try
         {
-            if (!CanHandover) return null;
             var controller = GameRefs.QuestControllerOf(_screen);
-            var profile = controller.Profile;
+            if (controller?.Quests == null) return null;
+            var canHandover = CanHandover;
             var goals = new List<HandoverGoal>();
             foreach (var quest in controller.Quests)
             {
@@ -64,7 +67,7 @@ internal sealed class QuestBridge
                     if (!quest.ProgressCheckers.TryGetValue(condition, out var checker)) continue;
                     goals.Add(new HandoverGoal(quest.Id, quest.Template.Name, quest.Template.TraderId, condition.id.ToString(),
                         condition.FormattedDescription, checker.CurrentValue, condition.IsHiddenValue ? (double?)null : condition.value,
-                        Ready(condition, profile), ItemNames(condition)));
+                        canHandover && Ready(controller, quest, condition), ItemNames(condition)));
                 }
             }
             return goals;
@@ -78,13 +81,13 @@ internal sealed class QuestBridge
     }
 
     // 진행 중 퀘스트의 남은 찾기 목표. 건네주기가 찾기를 끝내야 보이는 퀘스트도 "제출" 묶음에 넣으려고 Goals 와 같은 조건으로 읽는다.
-    // 레이드 중이거나 못 읽으면 null.
+    // 못 읽으면 null.
     internal IReadOnlyList<FindGoal> Finds()
     {
         try
         {
-            if (!CanHandover) return null;
             var controller = GameRefs.QuestControllerOf(_screen);
+            if (controller?.Quests == null) return null;
             var finds = new List<FindGoal>();
             foreach (var quest in controller.Quests)
             {
@@ -108,13 +111,13 @@ internal sealed class QuestBridge
     }
 
     // 상인에게 보고만 하면 되는 퀘스트(AvailableForFinish). 메뉴 상인 화면에서 끝내므로 Goals 와 같은 조건으로 거른다.
-    // 레이드 중이거나 못 읽으면 null.
+    // 레이드 중 목표를 다 채운 퀘스트도 들어온다. 못 읽으면 null.
     internal IReadOnlyList<TurnInQuest> TurnIns()
     {
         try
         {
-            if (!CanHandover) return null;
             var controller = GameRefs.QuestControllerOf(_screen);
+            if (controller?.Quests == null) return null;
             var list = new List<TurnInQuest>();
             foreach (var quest in controller.Quests)
             {
@@ -143,6 +146,8 @@ internal sealed class QuestBridge
             // 스캐브 레이드처럼 다른 프로필의 퀘스트는 보지 않는다.
             var quest = controller.Quests.FirstOrDefault(q => q?.Id == questId && controller.IsQuestForCurrentProfile(q));
             if (quest?.Template == null) return null;
+            // GameQuestId 를 안 보내는 QuestCodex 에서도 챕터는 서버 목표로만 그리게 한다(이유는 QuestDetail.Build).
+            if (TasksScreen.IsChapter(quest)) return null;
             var list = new List<GameObjective>();
             foreach (var condition in quest.NecessaryConditions)
             {
@@ -198,7 +203,7 @@ internal sealed class QuestBridge
         }
     }
 
-    // 서버 objectives 에 오는 레이드 목표 4종, 제출 2종, 그 밖.
+    // 서버 objectives 에 오는 레이드 목표 5종, 제출 2종, 그 밖.
     private static GameObjectiveKind KindOf(Condition condition)
     {
         switch (condition)
@@ -207,6 +212,7 @@ internal sealed class QuestBridge
             case ConditionLeaveItemAtLocation _:
             case ConditionPlaceBeacon _:
             case ConditionVisitPlace _:
+            case ConditionLocationTrigger _:
                 return GameObjectiveKind.Raid;
             case ConditionHandoverItem _:
             case ConditionWeaponAssembly _:
@@ -245,35 +251,25 @@ internal sealed class QuestBridge
     private static bool InRaidOnlyTrader(Quest quest) =>
         Singleton<GlobalConfiguration>.Instance.TradersSettings.TryGetValue(quest.Template.TraderId, out var s) && s.AvailableInRaid;
 
-    // Goals, TurnIns, HandoverAsync 가 같이 쓴다.
+    // Goals, Finds, TurnIns, HandoverAsync 가 같이 쓴다.
     private static bool IsMenuQuest(QuestController controller, Quest quest, EQuestStatus status) =>
-        quest?.Template != null && quest.QuestStatus == status && controller.IsQuestForCurrentProfile(quest) && !InRaidOnlyTrader(quest);
+        quest?.Template != null && quest.QuestStatus == status && controller.IsQuestForCurrentProfile(quest) && !InRaidOnlyTrader(quest)
+        && HasName(quest);
+
+    // 스토리 단계 같은 게임 내부 퀘스트는 이름이 비어 있고 임무 목록에도 없다. 로케일에 없는 이름은 키가 그대로 온다.
+    private static bool HasName(Quest quest)
+    {
+        var name = quest.Template.Name;
+        return !string.IsNullOrWhiteSpace(name) && !string.Equals(name, quest.Template.NameLocaleKey, StringComparison.OrdinalIgnoreCase);
+    }
 
     // 무기 조립 목표에 낼 수 있는 아이템
     private static Item[] AssemblyItems(Profile profile, ConditionWeaponAssembly assembly) =>
         Inventory.GetWeaponAssembly(profile.Inventory.GetPlayerItems(EPlayerItems.NonQuestItemsExceptHideoutStashes), assembly).ToArray();
 
-    // QuestObjectiveView.OnConditionChanged 와 같다. 진행 중이고 안 끝난 목표만 들어온다.
-    private static bool Ready(Condition condition, Profile profile)
-    {
-        switch (condition)
-        {
-            case ConditionWeaponAssembly assembly:
-                return AssemblyItems(profile, assembly).Length >= assembly.value;
-            case ConditionHandoverItem handover:
-                var tpl = handover.target.FirstOrDefault();
-                if (tpl == null || !Singleton<ItemFactory>.Instance.ItemTemplates.TryGetValue(tpl, out var template)) return false;
-                if (template is MoneyTemplate)
-                {
-                    // 돈은 조금이라도 있으면 나눠 낼 수 있다(게임과 같다).
-                    var sums = InventoryExtension.GetMoneySums(profile.Inventory.Stash.Grid.ContainedItems.Keys);
-                    return sums.TryGetValue(CurrencyUtil.GetCurrencyTypeById(tpl), out var sum) && sum > 0;
-                }
-                return ConditionalController<Quest>.GetItemsForCondition(profile.Inventory, handover).Length > 0;
-            default:
-                return false;
-        }
-    }
+    // QuestObjectiveView.OnConditionChanged 가 버튼을 켜는 조건과 같다. 건네주기는 일부만 있어도 되고 무기 조립은 다 있어야 한다.
+    private static bool Ready(QuestController controller, Quest quest, Condition condition) =>
+        condition is ConditionItem item && controller.CanHandoverItems(quest, item, !(condition is ConditionWeaponAssembly));
 
     // QuestObjectiveView.QuestHandover 와 같다. 아이템이 전부 퀘스트 아이템이나 돈이면 창 없이 내고, 아니면 게임 선택 창을 띄운다.
     // 취소하면 아무것도 보내지 않는다. 예외를 밖으로 던지지 않는다.
@@ -295,9 +291,9 @@ internal sealed class QuestBridge
                 return;
             }
             var profile = controller.Profile;
-            var items = condition is ConditionWeaponAssembly assembly
+            Item[] items = condition is ConditionWeaponAssembly assembly
                 ? AssemblyItems(profile, assembly)
-                : ConditionalController<Quest>.GetItemsForCondition(profile.Inventory, (ConditionItem)condition);
+                : controller.GetItemsForCondition((ConditionItem)condition).ToArray();
             if (items == null || items.Length == 0)
             {
                 Log.Warn($"handover: no items for quest {questId} condition {conditionId}");
@@ -308,9 +304,18 @@ internal sealed class QuestBridge
                 items = await PickAsync(quest, (ConditionItem)condition, items, profile);
                 if (items == null || items.Length == 0) return; // 창을 닫았다
             }
-            var result = await controller.HandoverItem(quest, (ConditionItem)condition, items, true);
-            if (result.Failed) Log.Warn($"handover failed: quest {questId} condition {conditionId}: {BriefingClient.Scrub(result.Error?.ToString())}");
-            else Log.Info($"handover ok: quest {questId} condition {conditionId}, {items.Length} item(s)");
+            // 낼 개수는 게임이 남은 만큼으로 잘라 준다. HandoverItem 은 simulate 로 시험만 하고 되돌리며, 결과를 트랜잭션으로 보내야 실제로 제출된다.
+            var target = (ConditionItem)condition;
+            var counts = target.ConvertToHandoverItems(quest, items);
+            var prepared = controller.HandoverItem(quest, target, counts, true);
+            if (prepared.Failed)
+            {
+                Log.Warn($"handover rejected: quest {questId} condition {conditionId}: {BriefingClient.Scrub(prepared.Error?.ToString())}");
+                return;
+            }
+            var result = await GameRefs.InventoryControllerOf(_screen).TryRunNetworkTransaction(prepared, null).AsManaged();
+            if (result.Failed) Log.Warn($"handover failed: quest {questId} condition {conditionId}: {BriefingClient.Scrub(result.Error)}");
+            else Log.Info($"handover ok: quest {questId} condition {conditionId}, {items.Length} item(s) picked");
         }
         catch (Exception e)
         {
@@ -328,8 +333,7 @@ internal sealed class QuestBridge
         // 창이 먼저 닫히도록 HandoverItem 은 Accept 안에서 바로 돌리지 않고 다음 틱으로 미룬다.
         var picking = new TaskCompletionSource<Item[]>(TaskCreationOptions.RunContinuationsAsynchronously);
         _picking = picking;
-        var window = ItemUiContext.Instance.HandoverQuestItemsWindow;
-        var context = window.Show(condition, quest.ProgressCheckers[condition].CurrentValue, items, profile,
+        var context = ItemUiContext.Instance.ShowHandoverQuestItemsWindow(condition, quest.ProgressCheckers[condition].CurrentValue, items, profile,
             GameRefs.InventoryControllerOf(_screen), picked => picking.TrySetResult(picked), true);
         context.OnDecline += () => picking.TrySetResult(null);
         return picking.Task;

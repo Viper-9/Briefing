@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Briefing.Game;
 
-// 상인 임무 목록 줄(QuestListItem)의 색표를 읽어 왼쪽 열 줄에 같은 색을 쓴다.
+// 상인 임무 목록 줄(QuestListItemView)의 색표를 읽어 왼쪽 열 줄에 같은 색을 쓴다.
 // 완료 가능은 푸른 바탕, 고른 줄은 밝은 회색 바탕에 어두운 글자. 못 찾으면 스크린샷에서 잰 값을 쓰고 5초 뒤 다시 찾는다.
 internal static class QuestListColors
 {
@@ -22,7 +22,7 @@ internal static class QuestListColors
         _nextSearch = Time.realtimeSinceStartup + 5f;
         try
         {
-            foreach (var item in Resources.FindObjectsOfTypeAll<QuestListItem>())
+            foreach (var item in Resources.FindObjectsOfTypeAll<QuestListItemView>())
             {
                 if (item == null || item._backColors == null || item._textColors == null) continue;
                 TurnInBg = Pick(item._backColors, "AvailableForFinish", TurnInBg);

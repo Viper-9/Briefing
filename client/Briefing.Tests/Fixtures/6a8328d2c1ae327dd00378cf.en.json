@@ -57,7 +57,7 @@
     "bigmap"
    ],
    "name": "Customs",
-   "count": 10,
+   "count": 11,
    "hasMap": true,
    "mapFolder": "bigmap",
    "quests": [
@@ -101,9 +101,12 @@
           }
          ]
         }
-       ]
+       ],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": false,
+     "lightkeeper": false
     },
     {
      "questId": "60e71b9bbd90872cb85440f3",
@@ -145,19 +148,48 @@
           }
          ]
         }
-       ]
+       ],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": false,
+     "lightkeeper": false
     },
     {
      "questId": "684009026ceedc792c09b2a7",
      "traderId": "5a7c2eca46aef81a7ca2145d",
      "name": "Hobby Club",
      "marker": 3,
-     "summary": "4 objectives",
+     "summary": "5 objectives",
      "current": 0,
-     "target": 4,
+     "target": 5,
      "objectives": [
+      {
+       "conditionId": "684070a1a550c194cf2f833a",
+       "text": "Locate and obtain the AK-50 dust cover at one of Tarkov's security checkpoints ×1",
+       "current": 0,
+       "target": 1,
+       "inferredMap": false,
+       "locations": [
+        {
+         "map": "bigmap",
+         "points": [
+          {
+           "x": 582.02,
+           "y": 3.95,
+           "z": 5.89
+          },
+          {
+           "x": 583.68,
+           "y": 0.46,
+           "z": 7.18
+          }
+         ],
+         "areas": []
+        }
+       ],
+       "enemies": []
+      },
       {
        "conditionId": "685e95c44b14e68996ad6590",
        "text": "Stash the AK-50 body at the specified spot on Customs ×1",
@@ -176,7 +208,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "685e95d28ba62d57a3235675",
@@ -196,7 +229,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "685e95def338135da83ff978",
@@ -216,7 +250,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "685e95f0ac5f975749f6c1f3",
@@ -236,9 +271,12 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": false,
+     "lightkeeper": false
     },
     {
      "questId": "5a27ba1c86f77461ea5a3c56",
@@ -267,9 +305,12 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": true,
+     "lightkeeper": true
     },
     {
      "questId": "5c0bde0986f77479cf22c2f8",
@@ -286,9 +327,12 @@
        "current": 4,
        "target": 5,
        "inferredMap": false,
-       "locations": []
+       "locations": [],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": true,
+     "lightkeeper": false
     },
     {
      "questId": "675c1d6d59b0575973008fc7",
@@ -305,9 +349,12 @@
        "current": 0,
        "target": 1,
        "inferredMap": false,
-       "locations": []
+       "locations": [],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": false,
+     "lightkeeper": false
     },
     {
      "questId": "5c0d4e61d09282029f53920e",
@@ -324,9 +371,12 @@
        "current": 0,
        "target": 1,
        "inferredMap": false,
-       "locations": []
+       "locations": [],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": true,
+     "lightkeeper": false
     }
    ],
    "bring": [
@@ -516,7 +566,10 @@
         [
          "67c6de3ce39861860909e8e5"
         ]
-       ]
+       ],
+       "weapons": null,
+       "calibers": null,
+       "modParents": null
       }
      ]
     }
@@ -606,7 +659,11 @@
      },
      "code": null
     }
-   ]
+   ],
+   "bosses": {
+    "zones": [],
+    "unplaced": []
+   }
   },
   {
    "key": "factory4_day",
@@ -615,7 +672,7 @@
     "factory4_night"
    ],
    "name": "Factory",
-   "count": 14,
+   "count": 16,
    "hasMap": true,
    "mapFolder": "factory4_day",
    "quests": [
@@ -646,7 +703,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fafa1d0fe63abcf15fac8",
@@ -666,7 +724,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fafa2394f7353883ffd8d",
@@ -686,7 +745,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fafa49bf4b277e24f3681",
@@ -706,7 +766,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fafa5f597899ad6bc55bb",
@@ -726,7 +787,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fafa76172f63531f6e74d",
@@ -746,7 +808,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fafa9299830ffe78e937d",
@@ -766,7 +829,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "66a80f20fe47046136f14c8b",
@@ -786,7 +850,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "66bd67615936a4753b7345be",
@@ -806,7 +871,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "66bd6765b9e77d3672edfeee",
@@ -826,7 +892,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "66c2331d75e8aa67fbf65930",
@@ -846,15 +913,106 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": true,
+     "lightkeeper": false
+    },
+    {
+     "questId": "669fa3a3ad7f1eac2607ed48",
+     "traderId": "54cb57776803fa99248b456e",
+     "name": "Health Care Privacy - Part 6",
+     "marker": 2,
+     "summary": "Locate the dead worker and take their blood sample on Factory ×1",
+     "current": 0,
+     "target": 1,
+     "objectives": [
+      {
+       "conditionId": "66a0f391676953651bd8b796",
+       "text": "Locate the dead worker and take their blood sample on Factory ×1",
+       "current": 0,
+       "target": 1,
+       "inferredMap": false,
+       "locations": [
+        {
+         "map": "factory4_day",
+         "points": [
+          {
+           "x": -19.47,
+           "y": 0.52,
+           "z": -52.23
+          }
+         ],
+         "areas": []
+        }
+       ],
+       "enemies": []
+      }
+     ],
+     "kappa": true,
+     "lightkeeper": false
+    },
+    {
+     "questId": "669fa38fad7f1eac2607ed46",
+     "traderId": "5935c25fb3acc3127c3d8cd9",
+     "name": "One Less Loose End",
+     "marker": 3,
+     "summary": "Locate and obtain the lab journal on Factory ×1",
+     "current": 0,
+     "target": 1,
+     "objectives": [
+      {
+       "conditionId": "669faeb6a6e02d00c47ad812",
+       "text": "Locate and obtain the lab journal on Factory ×1",
+       "current": 0,
+       "target": 1,
+       "inferredMap": false,
+       "locations": [
+        {
+         "map": "factory4_day",
+         "points": [
+          {
+           "x": 29.31,
+           "y": 3.74,
+           "z": -28.94
+          },
+          {
+           "x": 25.85,
+           "y": 4.44,
+           "z": -19.1
+          },
+          {
+           "x": 29.25,
+           "y": 3.71,
+           "z": -31.71
+          },
+          {
+           "x": 26.57,
+           "y": 4.53,
+           "z": -35.98
+          },
+          {
+           "x": 29,
+           "y": 3.72,
+           "z": -17.56
+          }
+         ],
+         "areas": []
+        }
+       ],
+       "enemies": []
+      }
+     ],
+     "kappa": true,
+     "lightkeeper": false
     },
     {
      "questId": "669fa39c64ea11e84c0642a6",
      "traderId": "58330581ace78e27b8b10cee",
      "name": "The Walls Have Eyes",
-     "marker": 2,
+     "marker": 4,
      "summary": "3 objectives",
      "current": 0,
      "target": 3,
@@ -877,7 +1035,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fb5c7d5fbaaa7b285e83d",
@@ -897,7 +1056,8 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       },
       {
        "conditionId": "669fb5c9d798aa41b9bd60b5",
@@ -917,9 +1077,12 @@
          ],
          "areas": []
         }
-       ]
+       ],
+       "enemies": []
       }
-     ]
+     ],
+     "kappa": true,
+     "lightkeeper": false
     }
    ],
    "bring": [
@@ -1053,7 +1216,11 @@
      },
      "code": null
     }
-   ]
+   ],
+   "bosses": {
+    "zones": [],
+    "unplaced": []
+   }
   },
   {
    "key": "labyrinth",
@@ -1177,7 +1344,11 @@
      },
      "code": null
     }
-   ]
+   ],
+   "bosses": {
+    "zones": [],
+    "unplaced": []
+   }
   }
  ],
  "anywhere": {
@@ -1197,9 +1368,12 @@
       "current": 5,
       "target": 20,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "67b45467814ab0ffa000c7e7",
@@ -1216,9 +1390,12 @@
       "current": 8,
       "target": 35,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "66151401efb0539ae10875ae",
@@ -1235,9 +1412,12 @@
       "current": 3,
       "target": 100,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "68342446a8d674b5740b31fc",
@@ -1254,9 +1434,12 @@
       "current": 0,
       "target": 10,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "5c0bc91486f7746ab41857a2",
@@ -1273,7 +1456,8 @@
       "current": 0,
       "target": 20,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      },
      {
       "conditionId": "5c0bcc9c86f7746fe16dbba9",
@@ -1281,9 +1465,12 @@
       "current": 0,
       "target": 10,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "666314bafd5ca9577902e03a",
@@ -1300,9 +1487,12 @@
       "current": 0,
       "target": 10,
       "inferredMap": false,
-      "locations": []
+      "locations": [],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "67a096577e86e067eb045733",
@@ -1331,7 +1521,8 @@
         ],
         "areas": []
        }
-      ]
+      ],
+      "enemies": []
      },
      {
       "conditionId": "67dbdd4d6a2e4b8e002b647d",
@@ -1351,9 +1542,12 @@
         ],
         "areas": []
        }
-      ]
+      ],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    },
    {
     "questId": "684009026ceedc792c09b2a7",
@@ -1382,9 +1576,12 @@
         ],
         "areas": []
        }
-      ]
+      ],
+      "enemies": []
      }
-    ]
+    ],
+    "kappa": false,
+    "lightkeeper": false
    }
   ],
   "bring": [],
@@ -1457,7 +1654,10 @@
        [
         "6981d72ed009ad83920da43a"
        ]
-      ]
+      ],
+      "weapons": null,
+      "calibers": null,
+      "modParents": null
      },
      {
       "label": "weaponMod",
@@ -1472,7 +1672,10 @@
        [
         "59c0ec5b86f77435b128bfca"
        ]
-      ]
+      ],
+      "weapons": null,
+      "calibers": null,
+      "modParents": null
      },
      {
       "label": "weapon",
@@ -1539,7 +1742,10 @@
        [
         "6981d72ed009ad83920da43a"
        ]
-      ]
+      ],
+      "weapons": null,
+      "calibers": null,
+      "modParents": null
      }
     ]
    },
@@ -1555,11 +1761,369 @@
        [
         "5b3b713c5acfc4330140bd8d"
        ]
-      ]
+      ],
+      "weapons": null,
+      "calibers": null,
+      "modParents": null
      }
     ]
    }
   ],
   "special": []
- }
+ },
+ "kappaQuests": [
+  "5936d90786f7742b1420ba5b",
+  "5936da9e86f7742d65037edf",
+  "59674eb386f774539f14813a",
+  "5967530a86f77462ba22226b",
+  "59675d6c86f7740a842fc482",
+  "59675ea386f77414b32bded2",
+  "5967725e86f774601a446662",
+  "5967733e86f774602332fc84",
+  "59689ee586f7740d1570bbd5",
+  "5969f90786f77420d2328015",
+  "5969f9e986f7741dde183a50",
+  "596a0e1686f7741ddf17dbee",
+  "596a1e6c86f7741ddc2d3206",
+  "596a204686f774576d4c95de",
+  "596a218586f77420d232807c",
+  "596b36c586f77450d6045ad2",
+  "596b43fb86f77457ca186186",
+  "596b455186f77457cb50eccb",
+  "5979ed3886f77431307dc512",
+  "5979eee086f774311955e614",
+  "5979f8bb86f7743ec214c7a6",
+  "5979f9ba86f7740f6c3fe9f2",
+  "597a0b2986f77426d66c0633",
+  "597a0e5786f77426d66c0636",
+  "597a0f5686f774273b74f676",
+  "59c124d686f774189b3c843f",
+  "59c50a9e86f7745fef66f4ff",
+  "59c50c8886f7745fed3193bf",
+  "59c512ad86f7741f0d09de9b",
+  "59ca264786f77445a80ed044",
+  "59ca29fb86f77445ab465c87",
+  "59ca2eb686f77445a80ed049",
+  "5a03153686f77442d90e2171",
+  "5a03173786f77451cb427172",
+  "5a0327ba86f77456b9154236",
+  "5a03296886f774569778596a",
+  "5a0449d586f77474e66227b7",
+  "5a27b75b86f7742e97191958",
+  "5a27b7a786f774579c3eb376",
+  "5a27b7d686f77460d847e6a6",
+  "5a27b80086f774429a5d7e20",
+  "5a27b87686f77460de0252a8",
+  "5a27b9de86f77464e5044585",
+  "5a27ba1c86f77461ea5a3c56",
+  "5a27ba9586f7741b543d8e85",
+  "5a27bafb86f7741c73584017",
+  "5a27bb1e86f7741f27621b7e",
+  "5a27bb3d86f77411ea361a21",
+  "5a27bb5986f7741dfb660900",
+  "5a27bb8386f7741c770d2d0a",
+  "5a27bbf886f774333a418eeb",
+  "5a27bc1586f7741f6d40fa2f",
+  "5a27bc3686f7741c73584026",
+  "5a27bc6986f7741c7358402b",
+  "5a27bc8586f7741b543d8ea4",
+  "5a27c99a86f7747d2c6bdd8e",
+  "5a27d2af86f7744e1115b323",
+  "5a68661a86f774500f48afb0",
+  "5a68663e86f774501078f78a",
+  "5a68665c86f774255929b4c7",
+  "5a68667486f7742607157d28",
+  "5a68669a86f774255929b4d4",
+  "5ac23c6186f7741247042bad",
+  "5ac2426c86f774138762edfe",
+  "5ac2428686f77412450b42bf",
+  "5ac242ab86f77412464f68b4",
+  "5ac244c486f77413e12cf945",
+  "5ac244eb86f7741356335af1",
+  "5ac345dc86f774288030817f",
+  "5ac3460c86f7742880308185",
+  "5ac3462b86f7741d6118b983",
+  "5ac3464c86f7741d651d6877",
+  "5ac3467986f7741d6224abc2",
+  "5ac346a886f7744e1b083d67",
+  "5ac346cf86f7741d63233a02",
+  "5ac346e886f7741d6118b99b",
+  "5ac3475486f7741d6224abd3",
+  "5ac3477486f7741d651d6885",
+  "5ac3479086f7742880308199",
+  "5ae3267986f7742a413592fe",
+  "5ae3270f86f77445ba41d4dd",
+  "5ae3277186f7745973054106",
+  "5ae327c886f7745c7b3f2f3f",
+  "5ae3280386f7742a41359364",
+  "5ae448a386f7744d3730fff0",
+  "5ae448bf86f7744d733e55ee",
+  "5ae448e586f7744dcf0c2a67",
+  "5ae448f286f77448d73c0131",
+  "5ae4490786f7744ca822adcc",
+  "5ae4493486f7744efa289417",
+  "5ae4493d86f7744b8e15aa8f",
+  "5ae4495086f77443c122bc40",
+  "5ae4495c86f7744e87761355",
+  "5ae4496986f774459e77beb6",
+  "5ae4497b86f7744cf402ed00",
+  "5ae4498786f7744bde357695",
+  "5ae4499a86f77449783815db",
+  "5ae449a586f7744bde357696",
+  "5ae449b386f77446d8741719",
+  "5ae449c386f7744bde357697",
+  "5ae449d986f774453a54a7e1",
+  "5b47749f86f7746c5d6a5fd4",
+  "5b47799d86f7746c5d6a5fd8",
+  "5b477b6f86f7747290681823",
+  "5b477f7686f7744d1b23c4d2",
+  "5b47825886f77468074618d3",
+  "5b47876e86f7744d1c353205",
+  "5b47891f86f7744d1b23c571",
+  "5b478b1886f7744d1b23c57d",
+  "5b478d0f86f7744d190d91b5",
+  "5b478eca86f7744642012254",
+  "5b478ff486f7744d184ecbbf",
+  "5b47926a86f7747ccc057c15",
+  "5b4794cb86f774598100d5d4",
+  "5b4795fb86f7745876267770",
+  "5bc4776586f774512d07cf05",
+  "5bc479e586f7747f376c7da3",
+  "5bc47dbf86f7741ee74e93b9",
+  "5bc480a686f7741af0342e29",
+  "5bc4826c86f774106d22d88b",
+  "5bc4836986f7740c0152911c",
+  "5bc4856986f77454c317bea7",
+  "5bc4893c86f774626f5ebf3e",
+  "5c0bd01e86f7747cdd799e56",
+  "5c0bd94186f7747a727f09b2",
+  "5c0bdb5286f774166e38eed4",
+  "5c0bde0986f77479cf22c2f8",
+  "5c0be13186f7746f016734aa",
+  "5c0be5fc86f774467a116593",
+  "5c0d0d5086f774363760aef2",
+  "5c0d0f1886f77457b8210226",
+  "5c0d190cd09282029f5390d8",
+  "5c0d1c4cd0928202a02a6f5c",
+  "5c0d4c12d09282029f539173",
+  "5c0d4e61d09282029f53920e",
+  "5c10f94386f774227172c572",
+  "5c1128e386f7746565181106",
+  "5c112d7e86f7740d6f647486",
+  "5c1141f386f77430ff393792",
+  "5c1234c286f77406fa13baeb",
+  "5c12452c86f7744b83469073",
+  "5c139eb686f7747878361a6f",
+  "5d2495a886f77425cd51e403",
+  "5d24b81486f77439c92d6ba8",
+  "5d25aed386f77442734d25d2",
+  "5d25b6be86f77444001e1b89",
+  "5d25bfd086f77442734d3007",
+  "5d25c81b86f77443e625dd71",
+  "5d25cf2686f77443e75488d4",
+  "5d25e29d86f7740a22516326",
+  "5d25e2a986f77409dd5cdf2a",
+  "5d25e2b486f77409de05bba0",
+  "5d25e2c386f77443e7549029",
+  "5d25e2cc86f77443e47ae019",
+  "5d25e2d886f77442734d335e",
+  "5d25e2e286f77444001e2e48",
+  "5d25e2ee86f77443e35162ea",
+  "5d25e43786f7740a212217fa",
+  "5d25e44386f77409453bce7b",
+  "5d25e44f86f77443e625e385",
+  "5d25e45e86f77408251c4bfa",
+  "5d25e46e86f77409453bce7c",
+  "5d25e48186f77443e625e386",
+  "5d25e48d86f77408251c4bfb",
+  "5d25e4ad86f77443e625e387",
+  "5d25e4b786f77408251c4bfc",
+  "5d25e4ca86f77409dd5cdf2c",
+  "5d25e4d586f77443e625e388",
+  "5d4bec3486f7743cac246665",
+  "5eaaaa7c93afa0558f3b5a1c",
+  "5eda19f0edce541157209cee",
+  "5edab736cc183c769d778bc2",
+  "5edaba7c0c502106f869bc02",
+  "5edabd13218d181e29451442",
+  "5edac020218d181e29451446",
+  "5edac34d0bb72a50635c2bfa",
+  "5edac63b930f5454f51e128b",
+  "5ede55112c95834b583f052a",
+  "5ede567cfa6dc072ce15d6e3",
+  "5f04886a3937dc337a6b8238",
+  "5fd9fad9c1ce6b1a3b486d00",
+  "6086c852c945025d41566124",
+  "60896888e4a85c72ef3fa300",
+  "60896b7bfa70fc097863b8f5",
+  "60896bca6ee58f38c417d4f2",
+  "60896e28e4a85c72ef3fa301",
+  "6089732b59b92115597ad789",
+  "6089736efa70fc097863b8f6",
+  "6089743983426423753cd58a",
+  "608974af4b05530f55550c21",
+  "608974d01a66564e74191fc0",
+  "608a768d82e40b3c727fd17d",
+  "60c0c018f7afb4354815096a",
+  "60e71bb4e456d449cd47ca75",
+  "60e71c48c1bfa3050473b8e5",
+  "6179ac7511973d018217d0b9",
+  "6179acbdc760af5ad2053585",
+  "6179ad0a6e9dd54ac275e3f2",
+  "6179ad56c760af5ad2053587",
+  "6179afd0bca27a099552e040",
+  "6179aff8f57fb279792c60a1",
+  "6179b3a12153c15e937d52bc",
+  "6179b3bdc7560e13d23eeb8d",
+  "6179b4d1bca27a099552e04e",
+  "6179b4f16e9dd54ac275e407",
+  "61904daa7d0d857927447b9c",
+  "6193850f60b34236ee0483de",
+  "61958c366726521dd96828ec",
+  "626bd75b05f287031503c7f6",
+  "626bd75c71bd851e971b82a5",
+  "626bd75e47ea7f506e5493c5",
+  "626bdcc3a371ee3a7a3514c5",
+  "639872f9decada40426d3447",
+  "639872fa9b4fb827b200d8e5",
+  "639872fc93ae507d5858c3a6",
+  "639872fe8871e1272b10ccf6",
+  "639873003693c63d86328f25",
+  "63987301e11ec11ff5504036",
+  "63a5cf262964a7488f5243ce",
+  "63a88045abf76d719f42d715",
+  "64f5deac39e45b527a7c4232",
+  "657315ddab5a49b71f098853",
+  "657315df034d76585f032e01",
+  "657315e1dccd301f1301416a",
+  "657315e270bb0b8dba00cc48",
+  "657315e4a6af4ab4b50f3459",
+  "6574e0dedc0d635f633a5805",
+  "669fa38fad7f1eac2607ed46",
+  "669fa394e0c9f9fafa082897",
+  "669fa395c4c5c04798002497",
+  "669fa3979b0ce3feae01a130",
+  "669fa399033a3ce9870338a8",
+  "669fa39b91b0a8c9680fc467",
+  "669fa39c64ea11e84c0642a6",
+  "669fa39ee749756c920d02c8",
+  "669fa3a08b4a64b332041ff7",
+  "669fa3a1c26f13bd04030f37",
+  "669fa3a3ad7f1eac2607ed48",
+  "669fa3a40c828825de06d6a1",
+  "66b38c7bf85b8bf7250f9cb6",
+  "66b38e144f2ab7cc530c3fe7",
+  "675c03d1f7da9792a405549a",
+  "675c047fa46173572a0bd878",
+  "675c04f4db8807b75d0f38e8",
+  "675c085d59b0575973005f52",
+  "675c1570526ff496850895d9",
+  "675c1cf4a757ddd00404f0a3",
+  "675c1ec7a46173572a0bf20a",
+  "675c1ff1a757ddd00404f0aa",
+  "675c3507a06634b5110e3c18",
+  "675c3582f6ddc329a90f9c6d"
+ ],
+ "lightkeeperQuests": [
+  "5936d90786f7742b1420ba5b",
+  "5936da9e86f7742d65037edf",
+  "59674eb386f774539f14813a",
+  "5967530a86f77462ba22226b",
+  "59675d6c86f7740a842fc482",
+  "5967725e86f774601a446662",
+  "5967733e86f774602332fc84",
+  "59689ee586f7740d1570bbd5",
+  "5969f90786f77420d2328015",
+  "5969f9e986f7741dde183a50",
+  "596a204686f774576d4c95de",
+  "596b36c586f77450d6045ad2",
+  "596b43fb86f77457ca186186",
+  "5979ed3886f77431307dc512",
+  "5979eee086f774311955e614",
+  "5979f9ba86f7740f6c3fe9f2",
+  "597a0b2986f77426d66c0633",
+  "597a0e5786f77426d66c0636",
+  "597a0f5686f774273b74f676",
+  "59c124d686f774189b3c843f",
+  "59c50a9e86f7745fef66f4ff",
+  "59c50c8886f7745fed3193bf",
+  "59c512ad86f7741f0d09de9b",
+  "59ca264786f77445a80ed044",
+  "5a03153686f77442d90e2171",
+  "5a03173786f77451cb427172",
+  "5a0327ba86f77456b9154236",
+  "5a03296886f774569778596a",
+  "5a0449d586f77474e66227b7",
+  "5a27b75b86f7742e97191958",
+  "5a27b7a786f774579c3eb376",
+  "5a27b7d686f77460d847e6a6",
+  "5a27b80086f774429a5d7e20",
+  "5a27b87686f77460de0252a8",
+  "5a27b9de86f77464e5044585",
+  "5a27ba1c86f77461ea5a3c56",
+  "5a27ba9586f7741b543d8e85",
+  "5a27bafb86f7741c73584017",
+  "5a27bb1e86f7741f27621b7e",
+  "5a27bb3d86f77411ea361a21",
+  "5a27bb5986f7741dfb660900",
+  "5a27c99a86f7747d2c6bdd8e",
+  "5a27d2af86f7744e1115b323",
+  "5a68661a86f774500f48afb0",
+  "5a68663e86f774501078f78a",
+  "5ac23c6186f7741247042bad",
+  "5ac2426c86f774138762edfe",
+  "5ac2428686f77412450b42bf",
+  "5ac244eb86f7741356335af1",
+  "5ac345dc86f774288030817f",
+  "5ac3460c86f7742880308185",
+  "5ae3267986f7742a413592fe",
+  "5ae3270f86f77445ba41d4dd",
+  "5ae3277186f7745973054106",
+  "5ae327c886f7745c7b3f2f3f",
+  "5ae448a386f7744d3730fff0",
+  "5ae448bf86f7744d733e55ee",
+  "5ae448e586f7744dcf0c2a67",
+  "5ae448f286f77448d73c0131",
+  "5ae4493486f7744efa289417",
+  "5ae4493d86f7744b8e15aa8f",
+  "5b47926a86f7747ccc057c15",
+  "5b4795fb86f7745876267770",
+  "5bc4776586f774512d07cf05",
+  "5bc479e586f7747f376c7da3",
+  "5bc47dbf86f7741ee74e93b9",
+  "5c1234c286f77406fa13baeb",
+  "5d2495a886f77425cd51e403",
+  "5d24b81486f77439c92d6ba8",
+  "5d25aed386f77442734d25d2",
+  "5d25b6be86f77444001e1b89",
+  "5d25bfd086f77442734d3007",
+  "5d25c81b86f77443e625dd71",
+  "5d25cf2686f77443e75488d4",
+  "5d25e2b486f77409de05bba0",
+  "5d25e2cc86f77443e47ae019",
+  "5d25e48186f77443e625e386",
+  "60896e28e4a85c72ef3fa301",
+  "608974d01a66564e74191fc0",
+  "6179ad56c760af5ad2053587",
+  "6179afd0bca27a099552e040",
+  "61958c366726521dd96828ec",
+  "625d6ff5ddc94657c21a1625",
+  "625d6ffaf7308432be1d44c5",
+  "625d6ffcaa168e51321d69d7",
+  "625d6fff4149f1149b5b12c9",
+  "625d7001c4874104f230c0c5",
+  "625d70031ed3bb5bcc5bd9e5",
+  "625d7005a4eb80027c4f2e09",
+  "626bd75e47ea7f506e5493c5",
+  "639135c3744e452011470807",
+  "63913715f8e5dd32bf4e3aaa",
+  "639872f9decada40426d3447",
+  "639872fa9b4fb827b200d8e5",
+  "639dbaf17c898a131e1cffff",
+  "657315ddab5a49b71f098853",
+  "657315df034d76585f032e01",
+  "657315e1dccd301f1301416a",
+  "657315e270bb0b8dba00cc48",
+  "657315e4a6af4ab4b50f3459"
+ ]
 }

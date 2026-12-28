@@ -67,7 +67,7 @@ internal sealed class BundleBriefingView : IBriefingView
             // 3열 아이템 칸, 1열 처치 대상 줄, 지도 "보스" 체크박스가 같이 쓰는 말풍선. 없으면 오른쪽 열이 빠지고 나머지는 말풍선만 없다.
             UiKit.Guard("tooltip", () => _tip = new ScreenTip(root));
             var detail = new QuestDetailView(root, _tip, questId => TasksJump.Open(_screen, questId),
-                questId => TraderJump.Open(_screen, questId), line => _ = HandoverAndRefreshAsync(line), () => _bridge.Busy, ToggleTracked);
+                questId => TraderJump.Open(_screen, questId), line => _ = HandoverAndRefreshAsync(line), () => _bridge.CanHandover && !_bridge.Busy, ToggleTracked);
             _list = new QuestListView(root, _faces, detail, () => Render(false), OnQuestClick, OnRowHot, ToggleTracked);
             _status = new StatusBarView(root, () => _ = RefreshAndRenderAsync());
             UiKit.Guard("map view", () => _map = new MapView(root, RenderMap, OnMarkerHot, OnMarkerClick, _tip)); // 실패하면 지도만 빠진다

@@ -6,8 +6,8 @@ using Briefing.Core.Screen;
 
 namespace Briefing.Tests;
 
-// 세관 fixture: 마커 1 Provide Viewership(점 + 구역), 2 요충지 탈환(점 + 구역), 3 계획된 - 파트 2(3층 점),
-// 4 Hobby Club(목표 4개가 같은 점), 마커 없는 퀘스트 3개. 탈출구 ZB-013(지하)과 Dorms V-Ex(지상), 잠긴 문 2개(지하·지상).
+// 세관 fixture: 마커 1 Provide Viewership(점 + 구역), 2 요충지 탈환(점 + 구역), 3 광신도 - 파트 2(3층 점),
+// 4 Hobby Club(목표 4개가 같은 점, 1개는 점 둘 — 2층과 지상), 마커 없는 퀘스트 3개. 탈출구 ZB-013(지하)과 Dorms V-Ex(지상), 잠긴 문 2개(지하·지상).
 [Collection("Texts")]
 public class MapSceneTests
 {
@@ -43,7 +43,7 @@ public class MapSceneTests
     {
         var set = MapScene.Markers(Bigmap, null);
 
-        Assert.Equal(new[] { 1, 2, 3, 4 }, set.Markers.Select(m => m.N)); // Hobby Club 목표 4개는 같은 점 → 하나
+        Assert.Equal(new[] { 1, 2, 3, 4, 4, 4 }, set.Markers.Select(m => m.N)); // Hobby Club: 점 둘 + 목표 4개가 같은 점 → 셋
         Assert.Equal(new[] { 1, 2 }, set.Areas.Select(a => a.N));
         Assert.Equal(Hobby, set.Markers[3].QuestId);
     }
@@ -65,7 +65,7 @@ public class MapSceneTests
     {
         var set = MapScene.Markers(Bigmap, new HashSet<string> { Viewership, Hobby });
 
-        Assert.Equal(new[] { 1, 4 }, set.Markers.Select(m => m.N));
+        Assert.Equal(new[] { 1, 4, 4, 4 }, set.Markers.Select(m => m.N));
         Assert.Equal(new[] { 1 }, set.Areas.Select(a => a.N));
     }
 
@@ -75,7 +75,7 @@ public class MapSceneTests
         var s = Scene();
 
         Assert.Equal(0, s.Level);
-        Assert.Equal(new[] { 1, 2, 4 }, s.Markers.Select(m => m.N)); // 3 은 3층
+        Assert.Equal(new[] { 1, 2, 4, 4 }, s.Markers.Select(m => m.N)); // 3 은 3층, 4 의 점 하나는 2층
         Assert.Equal(0.3940, s.Markers[0].At.U, 4);
         Assert.Equal(0.4814, s.Markers[0].At.V, 4);
         Assert.All(s.Markers, m => Assert.Equal(Emphasis.Normal, m.Emphasis));
@@ -94,7 +94,7 @@ public class MapSceneTests
     [Fact]
     public void Marker_levels_follow_areas_so_zone_markers_show_on_upper_floors()
     {
-        Assert.Equal(new[] { 1, 2 }, Scene(1).Markers.Select(m => m.N)); // 구역이 2층까지 걸침
+        Assert.Equal(new[] { 1, 2, 4 }, Scene(1).Markers.Select(m => m.N)); // 1, 2 는 구역이 2층까지 걸침, 4 는 2층의 점
         Assert.Empty(Scene(-1).Markers);
     }
 
@@ -238,7 +238,7 @@ public class MapSceneTests
     {
         var s = Scene(hot: Hold);
 
-        Assert.Equal(new[] { Emphasis.Dim, Emphasis.Hot, Emphasis.Dim }, s.Markers.Select(m => m.Emphasis));
+        Assert.Equal(new[] { Emphasis.Dim, Emphasis.Hot, Emphasis.Dim, Emphasis.Dim }, s.Markers.Select(m => m.Emphasis));
         Assert.Equal(new[] { Emphasis.Hot, Emphasis.Dim }, s.Areas.Select(a => a.Emphasis));
     }
 
@@ -399,12 +399,16 @@ public class MapSceneTests
     {
         var hobby = new[] { "685e95c44b14e68996ad6590", "685e95d28ba62d57a3235675", "685e95def338135da83ff978", "685e95f0ac5f975749f6c1f3" };
 
+        // 다른 점에 있는 새 목표(684070a1…)의 마커는 끝나지 않아 늘 Normal 이다
         var some = Live(hobby.Take(3).ToArray());
-        Assert.Equal(Emphasis.Normal, Scene(map: some.Maps[0], response: some).Markers.Single(m => m.QuestId == Hobby).Emphasis);
+        Assert.Equal(new[] { Emphasis.Normal, Emphasis.Normal }, HobbyEmphasis(some));
 
         var all = Live(hobby);
-        Assert.Equal(Emphasis.Dim, Scene(map: all.Maps[0], response: all).Markers.Single(m => m.QuestId == Hobby).Emphasis);
+        Assert.Equal(new[] { Emphasis.Normal, Emphasis.Dim }, HobbyEmphasis(all));
     }
+
+    private static IEnumerable<Emphasis> HobbyEmphasis(BriefingResponse r) =>
+        Scene(map: r.Maps[0], response: r).Markers.Where(m => m.QuestId == Hobby).Select(m => m.Emphasis);
 
     // 보스 구역 위치는 fixture 탈출구 자리를 빌린다: ZB-013 은 지하, Dorms V-Ex 는 지상.
     private static BriefingPoint ExitAt(string name) =>

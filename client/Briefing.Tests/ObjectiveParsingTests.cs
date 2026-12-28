@@ -26,11 +26,11 @@ public class ObjectiveParsingTests
     [Fact]
     public void Reads_all_objectives_in_server_order()
     {
-        var hobby = Active.Maps[0].Quests[3]; // Hobby Club, 목표 4개
+        var hobby = Active.Maps[0].Quests[3]; // Hobby Club, 목표 5개
 
-        Assert.Equal(new[] { "685e95c44b14e68996ad6590", "685e95d28ba62d57a3235675", "685e95def338135da83ff978", "685e95f0ac5f975749f6c1f3" },
+        Assert.Equal(new[] { "684070a1a550c194cf2f833a", "685e95c44b14e68996ad6590", "685e95d28ba62d57a3235675", "685e95def338135da83ff978", "685e95f0ac5f975749f6c1f3" },
             hobby.Objectives.Select(o => o.ConditionId));
-        Assert.All(hobby.Objectives, o => Assert.True(o.InferredMap));
+        Assert.Equal(new[] { false, true, true, true, true }, hobby.Objectives.Select(o => o.InferredMap));
         Assert.All(hobby.Objectives, o => Assert.Empty(o.Locations.Single().Areas));
     }
 

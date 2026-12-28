@@ -21,8 +21,8 @@ public static class Texts
 
     private static string N(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
 
-    // 브리핑 라우트가 처음 들어간 QuestCodex 버전. 1.7.0 에는 라우트가 없다.
-    public const string RequiredQuestCodex = "1.9.0";
+    // SPT 5.0 에서 도는 첫 QuestCodex 버전. 안내 문구에만 쓰고 비교하지는 않는다.
+    public const string RequiredQuestCodex = "2.0.0";
     public const string UnknownTraderInitial = "?";
 
     public static string TabTitle => L("브리핑", "Briefing", "Брифинг");
@@ -88,8 +88,6 @@ public static class Texts
     public static string MapLoading => L("지도를 불러오는 중...", "Loading map...", "Загрузка карты...");
     public static string MapNone => L("이 맵은 지도가 없습니다", "No map for this location", "Для этой локации нет карты");
     public static string MapLoadFailed => L("지도를 불러오지 못했습니다", "Couldn't load the map", "Не удалось загрузить карту");
-    // Unity.VectorGraphics 를 불러오지 못했을 때. 다른 기능은 그대로 쓴다.
-    public static string MapUnavailable => L("지도를 그릴 수 없습니다. BepInEx 로그를 확인해 주세요", "Can't draw maps. Check the BepInEx log", "Не удаётся отрисовать карту. Проверьте журнал BepInEx");
     public static string LayerExits => L("탈출구", "Extracts", "Выходы");
     public static string LayerDoors => L("잠긴 문", "Locked doors", "Запертые двери");
     public static string LayerAreas => L("퀘스트 구역", "Quest zones", "Зоны заданий");
@@ -111,6 +109,8 @@ public static class Texts
             case "factory4_night": return L("야간", "night", "ночь");
             case "sandbox": return L("저레벨", "low level", "низкий уровень");
             case "sandbox_high": return L("고레벨", "high level", "высокий уровень");
+            case "laboratory": return L("일반", "normal", "обычная");
+            case "laboratory_dark": return L("다크", "dark", "тёмная");
             default: return null;
         }
     }

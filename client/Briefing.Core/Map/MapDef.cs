@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Briefing.Core.Contract;
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 
 namespace Briefing.Core.Map;
 
@@ -77,20 +75,13 @@ public sealed class MapAttribution
 // 남는 층이 없으면 null 이고 지도 칸은 불러오기 실패 문구를 띄운다. 어떤 입력에도 예외를 던지지 않는다.
 public static class MapDefParser
 {
-    private static readonly JsonSerializer Serializer = JsonSerializer.Create(new JsonSerializerSettings
-    {
-        MissingMemberHandling = MissingMemberHandling.Ignore,
-        NullValueHandling = NullValueHandling.Ignore,
-        ObjectCreationHandling = ObjectCreationHandling.Replace,
-    });
-
     public static MapDef Parse(string json)
     {
-        if (string.IsNullOrWhiteSpace(json)) return null;
+        var root = CoreJson.ReadObject(json);
+        if (root == null) return null;
         try
         {
-            if (!(JToken.Parse(json) is JObject root)) return null;
-            var def = root.ToObject<MapDef>(Serializer);
+            var def = CoreJson.To<MapDef>(root);
             def.Layers = def.Layers.Where(Usable).ToList();
             foreach (var layer in def.Layers) layer.GameBounds = layer.GameBounds.Where(b => b?.Min != null && b.Max != null).ToList();
             return def.Layers.Count == 0 ? null : def;

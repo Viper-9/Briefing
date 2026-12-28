@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Briefing.Core.Map;
 using UnityEngine;
@@ -9,6 +10,8 @@ namespace Briefing.Ui;
 // 테두리는 확대해도 화면에서 같은 두께로 보이게 배율로 나눈다. 웹의 점선 대신 실선이고, 마우스는 받지 않는다.
 internal sealed class AreaGraphic : MaskableGraphic
 {
+    public AreaGraphic(IntPtr pointer) : base(pointer) { }
+
     private readonly List<Vector2> _corners = new List<Vector2>();
     private Emphasis _look;
     private float _scale = 1f;
@@ -17,6 +20,9 @@ internal sealed class AreaGraphic : MaskableGraphic
     {
         _corners.Clear();
         foreach (var p in polygon) _corners.Add(new Vector2((float)p.U, (float)p.V));
+        // Graphic 은 기본이 옛 방식이라 OnPopulateMesh(Mesh) 를 부르는데, Il2CppInterop 이 그 자리에도 아래 메서드를 묶어
+        // Mesh 가 VertexHelper 로 들어온다. Image 처럼 꺼서 VertexHelper 쪽만 불리게 한다.
+        useLegacyMeshGeneration = false;
         raycastTarget = false;
         SetVerticesDirty();
     }
@@ -34,7 +40,7 @@ internal sealed class AreaGraphic : MaskableGraphic
         SetVerticesDirty();
     }
 
-    protected override void OnPopulateMesh(VertexHelper vh)
+    public override void OnPopulateMesh(VertexHelper vh)
     {
         vh.Clear();
         if (_corners.Count < 3) return;

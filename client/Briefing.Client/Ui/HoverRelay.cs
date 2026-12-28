@@ -8,6 +8,8 @@ namespace Briefing.Ui;
 // 같은 GameObject 에 Button 이 있으면 클릭을 둘 다 받으므로 퀘스트 줄에는 Click 을 넣지 않는다.
 internal sealed class HoverRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
 {
+    public HoverRelay(IntPtr pointer) : base(pointer) { }
+
     internal Action Enter;
     internal Action Exit;
     internal Action Click;

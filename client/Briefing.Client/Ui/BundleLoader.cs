@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using EFT.UI;
+using SPTushonka.Reflection.Il2Cpp;
 using TMPro;
 using UnityEngine;
 
@@ -39,7 +40,7 @@ internal static class BundleLoader
 
     // 임무 탭 라벨 = 게임 글꼴 원본. 한글이 들어 있는 TMP 글꼴이다.
     internal static TMP_Text GameFontTemplate(InventoryScreen screen) =>
-        screen._tabDictionary[EInventoryTab.Notes].GetComponentsInChildren<TMP_Text>(true).FirstOrDefault();
+        screen._tabDictionary[EInventoryTab.Quests].GetComponentsInChildren<TMP_Text>(true).FirstOrDefault();
 
     // 번들 안 TMP 텍스트는 에디터 글꼴(한글 없음)을 들고 온다 → 게임 글꼴로 바꾼다. 크기·정렬·색은 프리팹 값 유지.
     internal static void SwapFonts(GameObject root, TMP_Text template)

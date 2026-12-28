@@ -5,7 +5,6 @@ namespace Briefing.Core.Contract;
 
 // 브리핑 응답(schemaVersion 1) 중 화면이 쓰는 필드만. 모르는 필드는 파서가 무시하니 필요한 필드는 여기에 더하면 된다.
 // 컬렉션은 기본값이 있고 파서가 JSON null 을 건너뛰므로 null 이 되지 않는다.
-// Unity Mono 에서 쓰려고 record·init 대신 평범한 클래스로 둔다.
 
 public sealed class BriefingResponse
 {
@@ -76,6 +75,8 @@ public sealed class BriefingObjective
     public List<BriefingLocation> Locations { get; set; } = new List<BriefingLocation>();
     // 처치·명중 목표가 인정하는 적(하위 조건마다 하나). 그 밖의 목표와 예전 QuestCodex 는 빈 목록.
     public List<BriefingEnemy> Enemies { get; set; } = new List<BriefingEnemy>();
+    // 스토리 챕터의 목표가 게임에서 실제로 속한 하위 퀘스트. 일반 퀘스트와 예전 QuestCodex 는 null 이고 그때는 퀘스트의 QuestId 다.
+    public string GameQuestId { get; set; }
     // 클라이언트 전용. 레이드 중 LiveProgress 가 끝났다고 표시한 목표. 서버 응답에서는 늘 false.
     public bool Done { get; set; }
 }

@@ -15,7 +15,7 @@ exactly as QuestCodex reads them.
 
 ## Requirements
 
-- SPT `~4.1.6`
+- SPT `~5.0.0`. For SPT 4.1, use [Briefing 1.2.1](../../releases/tag/v1.2.1).
 - **[QuestCodex](https://github.com/Viper-9/QuestCodex), latest version** (server mod). It provides the briefing data
   and the map files. Without it, the tab only shows a "QuestCodex is required" notice.
   - Briefing and QuestCodex are released together, so update both at the same time. With an older QuestCodex, some
@@ -28,11 +28,6 @@ exactly as QuestCodex reads them.
 2. Download `Briefing-<version>.zip` for the version you want from [Releases](../../releases).
 3. Extract it and overwrite the resulting `BepInEx` folder into your SPT install root (the folder containing
    `EscapeFromTarkov.exe`). (`BepInEx/plugins/Briefing/...` structure)
-
-   The `lib` folder holds Unity's Vector Graphics library (used to draw the map) and the part of Briefing that uses it,
-   as `.bin` files. They are regular .NET assemblies with a different extension, so BepInEx doesn't load them at startup;
-   Briefing loads them itself only if the game doesn't already have Vector Graphics (DynamicMaps installs its own copy,
-   and Briefing uses that one when it's there). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 4. Restart the server and the game.
 
 ## Opening it
@@ -60,10 +55,10 @@ to look at the map and its extracts.
   expanding it highlights its badge and markers together.
 - Quests needed for the Kappa container or for Lightkeeper get a small badge on the bottom-right corner of the
   trader's face.
-- Outside a raid two more groups appear:
+- Two more groups cover quests you finish at a trader. They stay visible in raid, but their buttons only work outside it:
   - **Ready to turn in**: at the top. Quests that only need a report to the trader.
-  - **Hand in**: quests with item hand-over objectives left. Quests you can hand in right now get a light blue hand
-    icon after the name.
+  - **Hand in**: quests with item hand-over objectives left. Quests you can hand in right now get the game's
+    hand-in icon after the name.
 
 ### Expanding a quest · hand-overs · turning in
 
@@ -98,12 +93,14 @@ Quests with a Kappa or Lightkeeper badge get a line such as "Needed to unlock Li
 
 ![Tracked quest and objectives](media/quest-tracked.png)
 
-With DrakiaXYZ's **QuestTracker** installed (checked with 1.7.0), right-click a quest row or an expanded objective to
+With DrakiaXYZ's **QuestTracker** installed (checked with 1.8.0), right-click a quest row or an expanded objective to
 track or untrack it.
 
 - Tracked quests show **Tracked!** next to the name and tracked objectives show **(Tracked!)**. The list order doesn't
   change.
-- Tracking is stored by QuestTracker itself, so the tasks tab, trader screens and raid panel show the same state.
+- Tracking a quest pins it in the game's own task list, the same way QuestTracker does, so the tasks tab, trader
+  screens and raid panel show the same state.
+- Story chapters are tracked by objective. Expand the chapter and right-click the objective you want.
 - Without QuestTracker, right-clicking a quest does nothing and everything else works as usual.
 
 ### Map
@@ -197,7 +194,7 @@ Double-click a border to reset it. Widths are saved and kept across game restart
 
 ## Settings
 
-`Layout` section of the BepInEx config file `BepInEx/config/com.viper.briefing.cfg`:
+BepInEx config file `BepInEx/config/com.viper.briefing.cfg`:
 
 | Setting | Default | Description |
 |---|---|---|
@@ -206,6 +203,7 @@ Double-click a border to reset it. Widths are saved and kept across game restart
 | `Bottom margin` | 40 | Margin that keeps clear of the bottom menu bar |
 | `Left column width` | 0 | Quest list width (0 = default 540). Saved when you drag a column border |
 | `Right column width` | 0 | Right column width (0 = default 470). Saved when you drag a column border |
+| `Smooth edges` | true | Smooth the edges of the map. Turn it off if the map feels slow |
 
 ## Known limitations
 

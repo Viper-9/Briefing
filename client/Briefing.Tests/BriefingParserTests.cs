@@ -27,7 +27,7 @@ public class BriefingParserTests
         Assert.Equal(new[] { "bigmap", "factory4_day", "labyrinth" }, r.Maps.Select(m => m.Key));
         var customs = r.Maps[0];
         Assert.Equal("세관", customs.Name);
-        Assert.Equal(10, customs.Count);
+        Assert.Equal(11, customs.Count);
         Assert.True(customs.HasMap);
         Assert.Equal("bigmap", customs.MapFolder);
         Assert.Equal(new[] { "bigmap" }, customs.LocationIds);
@@ -50,7 +50,7 @@ public class BriefingParserTests
         Assert.Equal("Eliminate any target inside the industrial plant on Customs ×15", first.Summary);
         Assert.Equal(6d, first.Current);
         Assert.Equal(15d, first.Target);
-        Assert.Equal("목표 4개", customs.Quests[3].Summary);
+        Assert.Equal("목표 5개", customs.Quests[3].Summary);
     }
 
     [Fact]
@@ -121,6 +121,23 @@ public class BriefingParserTests
         Assert.Empty(r.Maps[1].Quests);
     }
 
+    [Fact]
+    public void Nulls_for_plain_numbers_and_flags_become_defaults()
+    {
+        const string json = @"{""schemaVersion"":1,""maps"":[{""key"":""a"",""count"":null,""hasMap"":null,""quests"":[
+              {""questId"":""q"",""kappa"":null,""objectives"":[{""conditionId"":""c"",""current"":null,""locations"":null}]}]}]}";
+
+        var r = BriefingParser.Parse(json);
+
+        Assert.Equal(ParseOutcome.Ok, r.Outcome);
+        var map = r.Response.Maps[0];
+        Assert.Equal(0, map.Count);
+        Assert.False(map.HasMap);
+        Assert.False(map.Quests[0].Kappa);
+        Assert.Equal(0d, map.Quests[0].Objectives[0].Current);
+        Assert.Empty(map.Quests[0].Objectives[0].Locations);
+    }
+
     [Theory]
     [InlineData(0, ParseOutcome.QuestCodexOutdated)]
     [InlineData(2, ParseOutcome.BriefingOutdated)]
@@ -141,6 +158,8 @@ public class BriefingParserTests
     [InlineData("[]")]
     [InlineData(@"{""error"":""profileNotFound""}")]
     [InlineData(@"{""schemaVersion"":""1""}")]
+    [InlineData(@"{""schemaVersion"":1.5}")]
+    [InlineData(@"{""schemaVersion"":99999999999}")]
     [InlineData(@"{""schemaVersion"":1,""maps"":""x""}")]
     public void Anything_else_is_not_a_briefing(string json)
     {

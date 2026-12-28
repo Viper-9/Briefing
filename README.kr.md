@@ -15,7 +15,7 @@
 
 ## 요구사항
 
-- SPT `~4.1.6`
+- SPT `~5.0.0`. SPT 4.1에서는 [Briefing 1.2.1](../../releases/tag/v1.2.1)을 쓰세요.
 - **[QuestCodex](https://github.com/Viper-9/QuestCodex) 최신 버전** (서버 모드). 브리핑 데이터와 지도 파일을 QuestCodex가 제공합니다.
   QuestCodex가 없으면 탭 안에 "QuestCodex가 필요합니다" 안내만 나옵니다.
   - Briefing과 QuestCodex는 함께 출시되므로 둘을 같이 업데이트해 주세요. QuestCodex가 예전 버전이면 새 기능 일부가 안 보일 수 있습니다.
@@ -27,10 +27,6 @@
 2. [Releases](../../releases)에서 원하는 버전의 `Briefing-<버전>.zip`을 다운로드합니다.
 3. 압축을 풀어 나오는 `BepInEx` 폴더를 SPT 설치 루트(`EscapeFromTarkov.exe`가 있는 폴더)에 그대로 덮어씁니다.
    (`BepInEx/plugins/Briefing/...` 구조)
-
-   `lib` 폴더에는 지도를 그리는 Unity Vector Graphics 라이브러리와 그것을 쓰는 Briefing 부분이 `.bin` 파일로 들어 있습니다.
-   확장자만 다른 일반 .NET 어셈블리라서 BepInEx 가 시작할 때 불러오지 않고, 게임에 Vector Graphics 가 없을 때만 Briefing 이 직접
-   불러옵니다(DynamicMaps 가 깔려 있으면 DynamicMaps 가 넣은 사본을 씁니다). 자세한 내용은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)를 참고하세요.
 4. 서버와 게임을 재시작합니다.
 
 ## 여는 법
@@ -54,9 +50,9 @@
 - **이 맵에서** 할 퀘스트와, 맵 상관없이 할 수 있는 **아무 맵에서나** 묶음을 상인 얼굴·목표 요약·진행 수치·막대와 함께 보여 줍니다.
 - 이 맵 퀘스트 이름 옆 번호(①②③…)는 지도 위 마커 번호와 같습니다. 줄에 마우스를 올리거나 펼치면 번호와 마커가 함께 강조됩니다.
 - 카파 컨테이너나 등대지기(Lightkeeper)를 여는 데 필요한 퀘스트는 상인 얼굴 오른쪽 아래에 작은 배지가 붙습니다.
-- 레이드 밖에서는 두 묶음이 더 붙습니다.
+- 상인에게 가서 끝내는 퀘스트는 두 묶음으로 따로 나옵니다. 레이드 중에도 보이지만 버튼은 레이드 밖에서만 눌립니다.
   - **완료 가능**: 맨 위. 상인에게 보고만 하면 끝나는 퀘스트.
-  - **제출**: 아이템 건네주기 목표가 남은 퀘스트. 지금 건네줄 수 있는 퀘스트는 이름 뒤에 하늘색 손 아이콘이 붙습니다.
+  - **제출**: 아이템 건네주기 목표가 남은 퀘스트. 지금 건네줄 수 있는 퀘스트는 이름 뒤에 게임의 제출 아이콘이 붙습니다.
 
 ### 퀘스트 펼침 · 건네주기 · 완료하러 가기
 
@@ -88,10 +84,11 @@
 
 ![트래킹 중인 퀘스트와 목표](media/quest-tracked.png)
 
-DrakiaXYZ의 **QuestTracker**를 설치했다면(1.7.0으로 확인) 퀘스트 줄이나 펼친 목표 줄을 우클릭해 트래킹을 켜고 끕니다.
+DrakiaXYZ의 **QuestTracker**를 설치했다면(1.8.0으로 확인) 퀘스트 줄이나 펼친 목표 줄을 우클릭해 트래킹을 켜고 끕니다.
 
 - 트래킹 중인 퀘스트는 이름 옆에 **Tracked!**, 트래킹 중인 목표는 **(Tracked!)**가 붙습니다. 목록 순서는 바뀌지 않습니다.
-- 트래킹 상태는 QuestTracker가 직접 저장하므로 임무 탭, 상인 화면, 레이드 패널에도 똑같이 나옵니다.
+- QuestTracker와 같은 방식으로 게임 임무 목록에 핀 고정하므로 임무 탭, 상인 화면, 레이드 패널에도 똑같이 나옵니다.
+- 스토리 챕터는 목표 단위로 트래킹합니다. 챕터를 펼쳐 원하는 목표를 우클릭하세요.
 - QuestTracker가 없으면 퀘스트를 우클릭해도 아무 일이 없고, 나머지 기능은 그대로 동작합니다.
 
 ### 지도
@@ -180,7 +177,7 @@ FIR 표시·퀘스트 아이템 표시는 게임 보관함과 같은 그림을 �
 
 ## 설정
 
-BepInEx 설정 파일 `BepInEx/config/com.viper.briefing.cfg` 의 `Layout` 섹션:
+BepInEx 설정 파일 `BepInEx/config/com.viper.briefing.cfg`:
 
 | 항목 | 기본값 | 설명 |
 |---|---|---|
@@ -189,6 +186,7 @@ BepInEx 설정 파일 `BepInEx/config/com.viper.briefing.cfg` 의 `Layout` 섹�
 | `Bottom margin` | 40 | 아래쪽 메뉴 막대를 피하는 여백 |
 | `Left column width` | 0 | 퀘스트 목록 폭 (0 = 기본 540). 열 경계를 끌면 저장 |
 | `Right column width` | 0 | 오른쪽 열 폭 (0 = 기본 470). 열 경계를 끌면 저장 |
+| `Smooth edges` | true | 지도 가장자리를 매끄럽게 그립니다. 지도가 느리면 끄세요 |
 
 ## 알려진 한계
 

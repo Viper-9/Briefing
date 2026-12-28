@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using Briefing.Core.Screen;
 using Briefing.Game;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -141,7 +142,7 @@ internal sealed class QuestListView
         if (!_rowsByKey.TryGetValue((sectionKey, questId), out var row) || row == null) return;
         LayoutRebuilder.ForceRebuildLayoutImmediate(_content);
         var viewport = _scroll.viewport != null ? _scroll.viewport : (RectTransform)_scroll.transform;
-        var corners = new Vector3[4];
+        var corners = new Il2CppStructArray<Vector3>(4);
         row.GetWorldCorners(corners); // 0 은 왼쪽 아래, 1 은 왼쪽 위
         var top = viewport.InverseTransformPoint(corners[1]).y;
         var bottom = viewport.InverseTransformPoint(corners[0]).y;
@@ -207,16 +208,16 @@ internal sealed class QuestListView
         var questName = UiKit.Get<TMP_Text>(t, UiPaths.QuestName);
         questName.text = row.Name ?? "";
         if (_tracked != null) UiKit.Guard("quest tracking", () => AddTracking(go, questName, questId, selected));
-        // 그림을 못 구하면 손 아이콘만 꺼 둔다.
+        // 그림을 못 구하면 제출 아이콘만 꺼 둔다.
         var hand = UiKit.Get<Image>(t, UiPaths.QuestHandIcon);
         hand.gameObject.SetActive(false);
         if (row.HandInReady)
-            UiKit.Guard("hand icon", () =>
+            UiKit.Guard("hand-in icon", () =>
             {
-                var sprite = Game.GameIcons.Hand();
+                var sprite = Game.GameIcons.HandInReady();
                 if (sprite == null) return;
                 hand.sprite = sprite;
-                hand.color = Color.cyan;
+                hand.color = Color.white; // 프리팹의 하늘색을 지워 게임 그림의 색 그대로 보인다
                 hand.gameObject.SetActive(true);
             });
         UiKit.Get<TMP_Text>(t, UiPaths.QuestSummary).text = row.Summary ?? "";
@@ -258,7 +259,7 @@ internal sealed class QuestListView
     }
 
     // 이름은 폭이 모자라면 말줄임으로 줄어서 같은 글에 붙이면 표시가 함께 잘린다. 그래서 이름을 복제해 바로 뒤에 두고
-    // 최소 폭을 글 폭으로 잡아 이름만 줄어들게 한다. 복제본이 마커, 손 아이콘 앞에서 자리를 차지하므로 겹치지 않고 줄 높이도 그대로다.
+    // 최소 폭을 글 폭으로 잡아 이름만 줄어들게 한다. 복제본이 마커, 제출 아이콘 앞에서 자리를 차지하므로 겹치지 않고 줄 높이도 그대로다.
     private void AddTracking(GameObject row, TMP_Text questName, string questId, bool selected)
     {
         row.AddComponent<RightClickRelay>().Click = _ => _onTrack(questId, null);

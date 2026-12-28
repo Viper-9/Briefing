@@ -16,6 +16,8 @@ namespace Briefing.Tab;
 // 메뉴가 열려 있거나 브리핑을 보는 동안에는 게임이 고른 탭에 하듯 임무 탭을 탭 줄 맨 뒤로 옮겨 옆 탭 위에 그린다.
 internal sealed class TabDropdown : MonoBehaviour
 {
+    public TabDropdown(IntPtr pointer) : base(pointer) { }
+
     private const string MenuName = "BriefingTabMenu";
     private const float OpenSeconds = 0.14f;
     private const float CloseSeconds = 0.09f;
@@ -41,11 +43,9 @@ internal sealed class TabDropdown : MonoBehaviour
     private bool _failed;
     private int _restoreIndex = -1; // 임무 탭을 올리기 전 자리. 올리지 않았으면 -1
 
-    internal Transform Root => _root;
-
     internal static TabDropdown Create(global::Tab notes, Func<bool> briefingShown, Func<bool> tasksShown, Action pickTasks, Action pickBriefing)
     {
-        var go = new GameObject(MenuName, typeof(RectTransform));
+        var go = UiKit.NewRect(MenuName).gameObject;
         try
         {
             go.transform.SetParent(notes.transform.parent, false);
@@ -119,9 +119,9 @@ internal sealed class TabDropdown : MonoBehaviour
 
     private static RectTransform NewRect(string name, Transform parent)
     {
-        var go = new GameObject(name, typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        return (RectTransform)go.transform;
+        var rt = UiKit.NewRect(name);
+        rt.SetParent(parent, false);
+        return rt;
     }
 
     // overrideSorting 은 꺼진 동안 정하면 풀릴 수 있어서 켜질 때마다 다시 정한다.

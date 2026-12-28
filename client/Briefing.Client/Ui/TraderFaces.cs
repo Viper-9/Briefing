@@ -1,7 +1,8 @@
 using System;
-using System.Threading;
 using System.Threading.Tasks;
 using EFT;
+using Il2CppSystem.Threading;
+using SPTushonka.Reflection.Il2Cpp;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,7 +45,7 @@ internal sealed class TraderFaces
     {
         try
         {
-            if (!await settings.GetAndAssignAvatar(face, token)) return;
+            if (!await settings.GetAndAssignAvatar(face, token).AsManaged()) return;
             if (token.IsCancellationRequested || face == null || initial == null) return; // 파괴됐으면 Unity null
             face.gameObject.SetActive(true);
             initial.SetActive(false);

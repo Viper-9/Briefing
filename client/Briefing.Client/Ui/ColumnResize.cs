@@ -1,5 +1,6 @@
 using System;
 using Briefing.Core.Screen;
+using Il2CppInterop.Runtime.Attributes;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -50,8 +51,8 @@ internal sealed class ColumnResize
 
     private void MakeHandle(RectTransform column, bool isLeft)
     {
-        var go = new GameObject(isLeft ? "ResizeHandleLeft" : "ResizeHandleRight", typeof(RectTransform));
-        var rt = (RectTransform)go.transform;
+        var rt = UiKit.NewRect(isLeft ? "ResizeHandleLeft" : "ResizeHandleRight");
+        var go = rt.gameObject;
         rt.SetParent(column, false);
         go.AddComponent<LayoutElement>().ignoreLayout = true; // 레이아웃 그룹에 끼지 않게
         var gap = ColumnWidths.Gap;
@@ -96,6 +97,8 @@ internal sealed class ColumnResize
 // 손잡이에 런타임에 붙는다. 마우스 올림, 왼쪽 끌기, 더블클릭을 받는다.
 internal sealed class ColumnHandle : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IBeginDragHandler, IDragHandler, IEndDragHandler, IPointerClickHandler
 {
+    public ColumnHandle(IntPtr pointer) : base(pointer) { }
+
     internal Image Image;
     internal RectTransform Columns; // 끄는 동안 움직이지 않는 부모라 좌표 기준으로 쓴다
     internal Func<(float, float)> DragStarted; // 시작할 때의 (왼쪽 폭, 오른쪽 폭)
@@ -167,6 +170,7 @@ internal sealed class ColumnHandle : MonoBehaviour, IPointerEnterHandler, IPoint
     }
 
     // 화면 좌표를 Columns 안의 x 로. MapView.ToCanvas 와 같은 방식이다.
+    [HideFromIl2Cpp] // out 인자가 있고 게임이 부를 일도 없다
     private bool LocalX(PointerEventData e, out float x)
     {
         x = 0f;

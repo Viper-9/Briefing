@@ -1,32 +1,37 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using HarmonyLib;
+using SPTushonka.Reflection.Patching;
 
 namespace Briefing.Patches;
 
-// 등록한 게임 탭이 실제로 화면을 열면(Tab.Select, sendCallback=true) 알린다. 브리핑 패널을 내리는 데 쓴다.
-// 클릭 이벤트(Tab.OnSelectionChanged)는 마우스로 눌렀을 때만 울린다. 다른 모드가 TabGroup.SelectionChangedHandler,
-// TabGroup.Show/SelectTab, Tab.Select 를 바로 부르면 울리지 않아서 브리핑이 게임 화면 위에 남았다.
-// Tab.Select 는 이 경로들이 모두 지나는 마지막 지점이다(여기서 Controller.Show 를 부른다).
-// 인벤토리 탭은 Select 를 덮어쓰지 않는 Tab 이다. 덮어쓰는 하위 클래스는 은신처 셀과 필터 탭뿐이다.
-[HarmonyPatch(typeof(global::Tab), nameof(global::Tab.Select))]
-internal static class TabSelectPatch
+// 등록한 게임 탭이 화면을 열기 직전(Tab.Select, sendCallback=true)에 알린다. 브리핑 패널을 내리고 임무 탭 컨트롤러를 돌려주는 데 쓴다.
+// 클릭뿐 아니라 다른 모드가 TabGroup.SelectionChangedHandler, TabGroup.Show/SelectTab, Tab.Select 를 바로 부르는 경우까지
+// 모두 지나는 마지막 지점이다(여기서 Controller.Show 를 부른다).
+// 인벤토리 탭은 Select 를 덮어쓰지 않는 Tab 이다. Select 가 인라인된 곳은 은신처 꾸미기 셀뿐이라 여기에는 영향이 없다.
+internal sealed class TabSelectPatch : ModulePatch
 {
     private static readonly Dictionary<global::Tab, Action> Handlers = new();
 
-    internal static void Register(global::Tab tab, Action onShown) => Handlers[tab] = onShown;
+    internal static void Register(global::Tab tab, Action onShowing) => Handlers[tab] = onShowing;
 
     internal static void Unregister(global::Tab tab)
     {
         if (!ReferenceEquals(tab, null)) Handlers.Remove(tab);
     }
 
-    [HarmonyPostfix]
-    private static void Postfix(global::Tab __instance, bool sendCallback)
+#pragma warning disable SPT0002 // 은신처 꾸미기 셀의 사본은 우리가 등록하는 탭이 아니다
+    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(global::Tab), nameof(global::Tab.Select));
+#pragma warning restore SPT0002
+
+    [PatchPrefix]
+    private static void Prefix(global::Tab __instance, bool sendCallback)
     {
         try
         {
-            if (sendCallback && Handlers.TryGetValue(__instance, out var onShown)) onShown();
+            FirstCall.Note(nameof(TabSelectPatch));
+            if (sendCallback && Handlers.TryGetValue(__instance, out var onShowing)) onShowing();
         }
         catch (Exception e)
         {

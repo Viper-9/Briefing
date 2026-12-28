@@ -11,7 +11,7 @@ namespace Briefing.Tests;
 public class MapProjectionTests
 {
     private static readonly MapDef Customs = FixtureFiles.LoadMap("bigmap");
-    private static readonly MapDef Expanded = FixtureFiles.LoadMap("interchange-manimal");
+    private static readonly MapDef Expanded = FixtureFiles.LoadMap("interchange");
     private static readonly MapLayerDef Ground = Customs.Layers.Single(l => l.Level == 0);
 
     private static BriefingPoint P(double x, double y, double z) => new BriefingPoint { X = x, Y = y, Z = z };
