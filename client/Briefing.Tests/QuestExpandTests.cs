@@ -10,7 +10,7 @@ public class QuestExpandTests
     private static readonly BriefingResponse Active = FixtureFiles.Load(FixtureFiles.Active, "kr");
 
     private const string Viewership = "675c15fbf7da9792a4059871"; // bigmap 마커 1, 목표 1개(점·구역)
-    private const string HobbyClub = "684009026ceedc792c09b2a7";  // bigmap 마커 4 목표 4개 + 아무 맵에서나 목표 1개
+    private const string HobbyClub = "684009026ceedc792c09b2a7";  // bigmap 마커 4 목표 5개(뒤 4개는 맵 추정) + 아무 맵에서나 목표 1개
     private const string Sniper = "5c0bde0986f77479cf22c2f8";     // bigmap 마커 없음, 좌표 없음
     private const string Zeroing = "60e71d23c1bfa3050473b8e6";    // 아무 맵에서나 첫 줄(영점 조정)
     private const string Prapor = "54cb50c76803fa8b248b4571";
@@ -41,8 +41,8 @@ public class QuestExpandTests
     {
         var d = LeftColumn.Build(Active, "bigmap", null, LeftColumn.HereKey, HobbyClub).Expanded;
 
-        Assert.Equal(4, d.Lines.Count);
-        Assert.Equal("Stash the AK-50 body at the specified spot on Customs ×1", d.Lines[0].Text);
+        Assert.Equal(5, d.Lines.Count);
+        Assert.Equal("Stash the AK-50 body at the specified spot on Customs ×1", d.Lines[1].Text);
         Assert.All(d.Lines, o => Assert.Equal(4, o.Marker));
         Assert.All(d.Lines, o => Assert.Equal("0 / 1", o.Progress));
     }
@@ -333,6 +333,21 @@ public class QuestExpandTests
         Assert.All(new[] { lines[0], lines[1], lines[3] }, l => Assert.False(l.ShowButton));
     }
 
+    // 챕터의 게임 목표는 "하위 퀘스트 완료" 조건이라 그대로 늘어놓으면 아직 안 간 단계까지 드러난다.
+    [Fact]
+    public void Story_chapter_lists_only_the_server_objectives()
+    {
+        var chapter = Contract("kill");
+        chapter.Objectives[0].GameQuestId = "step";
+        var objectives = new[] { Game("step done", GameObjectiveKind.Other), Game("later step", GameObjectiveKind.Other, done: true) };
+
+        var line = QuestDetail.Build(LeftColumn.HereKey, "q", chapter, null, objectives).Lines.Single();
+
+        Assert.Equal(DetailLineKind.Objective, line.Kind);
+        Assert.Equal("contract kill", line.Text);
+        Assert.Equal(3, line.Marker);
+    }
+
     [Fact]
     public void Done_objectives_of_any_type_are_done_lines()
     {
@@ -528,7 +543,7 @@ public class QuestExpandTests
         Assert.True(d.Lines[0].ShowButton);
     }
 
-    // ── 손 아이콘(모든 묶음의 줄에 붙는다) ──
+    // ── 제출 아이콘(모든 묶음의 줄에 붙는다) ──
 
     [Fact]
     public void Ready_rows_with_a_ready_goal_show_the_hand_icon()

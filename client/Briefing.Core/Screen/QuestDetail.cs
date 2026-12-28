@@ -79,6 +79,7 @@ public sealed class QuestDetailModel
 
 // quest 는 서버 퀘스트이고 "제출" 묶음에서는 null. goals 가 null 이면 레이드 중이라 건네주기 버튼을 그리지 않는다.
 // objectives 가 null 이면 게임을 못 읽은 것이라 서버 목표와 건네주기 줄만으로 그린다.
+// 스토리 챕터도 그렇게 그린다. 챕터의 게임 목표는 "하위 퀘스트 완료" 조건이라 아직 안 간 단계까지 드러난다.
 public static class QuestDetail
 {
     private const int MaxItemNames = 3;
@@ -88,7 +89,7 @@ public static class QuestDetail
         IReadOnlyList<GameObjective> objectives = null, bool canTurnIn = false)
     {
         List<DetailLine> lines;
-        if (objectives == null) lines = Fallback(questId, quest, goals);
+        if (objectives == null || IsStory(quest)) lines = Fallback(questId, quest, goals);
         else
         {
             // 게임 목록과 합치다 실패해도 블록이 사라지지 않게 대체 경로로 그린다.
@@ -97,6 +98,8 @@ public static class QuestDetail
         }
         return new QuestDetailModel(sectionKey, questId, lines, canTurnIn);
     }
+
+    private static bool IsStory(BriefingQuest quest) => quest != null && quest.Objectives.Any(o => o?.GameQuestId != null);
 
     // 임무 탭처럼 게임 순서대로 그린다. 끝난 목표는 Done.
     // 레이드 목표는 이 묶음의 서버 목표에 있을 때만 그린다(없으면 다른 맵 묶음 것).

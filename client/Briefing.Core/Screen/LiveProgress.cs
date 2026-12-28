@@ -42,14 +42,12 @@ public static class LiveProgress
         foreach (var quest in quests)
         {
             if (quest?.QuestId == null) continue;
-            var any = false;
             foreach (var o in quest.Objectives)
             {
                 if (o?.ConditionId == null) continue;
                 targets.ConditionIds.Add(o.ConditionId);
-                any = true;
+                targets.QuestIds.Add(o.GameQuestId ?? quest.QuestId);
             }
-            if (any) targets.QuestIds.Add(quest.QuestId);
         }
         return targets;
     }
@@ -140,6 +138,7 @@ public static class LiveProgress
                 InferredMap = o.InferredMap,
                 Locations = o.Locations,
                 Enemies = o.Enemies,
+                GameQuestId = o.GameQuestId,
                 Done = value.Done,
             };
         }
