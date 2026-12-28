@@ -89,9 +89,15 @@ internal sealed class DetailButton
         else _own.onClick.AddListener(() => action());
     }
 
+    // 우리 버튼은 막아도 바탕만 옅어져 티가 나지 않으므로 글자도 흐리게 한다.
     internal bool Interactable
     {
-        set { if (_game != null) _game.Interactable = value; else _own.interactable = value; }
+        set
+        {
+            if (_game != null) { _game.Interactable = value; return; }
+            _own.interactable = value;
+            _ownLabel.alpha = value ? 1f : 0.4f;
+        }
     }
 
     // SetHeaderText 는 로케일 키를 받으므로 글자를 그대로 쓰는 SetRawText 를 쓴다.
