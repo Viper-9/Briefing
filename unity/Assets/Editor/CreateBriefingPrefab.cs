@@ -182,7 +182,7 @@ public static class CreateBriefingPrefab
         HLayout(status, 12, 12, 6, 6, 10, TextAnchor.MiddleLeft, false, false);
 
         var text = Label(status.transform, "Text", "Data from 5 minutes ago", 14, TextMain, TextAlignmentOptions.Left);
-        text.enableWordWrapping = true;
+        text.textWrappingMode = TextWrappingModes.Normal;
         text.overflowMode = TextOverflowModes.Overflow;
         Layout(text.gameObject, flexW: 1);
 
@@ -486,10 +486,10 @@ public static class CreateBriefingPrefab
         var main = Child(parent, "Main");
         VLayout(main, 0, rightPadding, 0, 0, 1, TextAnchor.UpperLeft, true, false);
         var t = Label(main.transform, "Text", text, 13.5f, done ? TextDim : TextMain, TextAlignmentOptions.TopLeft);
-        t.enableWordWrapping = true;
+        t.textWrappingMode = TextWrappingModes.Normal;
         t.overflowMode = TextOverflowModes.Overflow;
         var i = Label(main.transform, "Items", items ?? "Item name", 12f, TextDim, TextAlignmentOptions.TopLeft);
-        i.enableWordWrapping = true;
+        i.textWrappingMode = TextWrappingModes.Normal;
         i.overflowMode = TextOverflowModes.Overflow;
         i.gameObject.SetActive(items != null);
         return main;
@@ -501,7 +501,7 @@ public static class CreateBriefingPrefab
     {
         var v = Label(parent, "Value", progress, 13.5f, TextDim, align);
         v.overflowMode = TextOverflowModes.Overflow;
-        v.enableWordWrapping = false;
+        v.textWrappingMode = TextWrappingModes.NoWrap;
         Layout(v.gameObject, prefW: 112, minW: 112);
         return v;
     }
@@ -594,7 +594,7 @@ public static class CreateBriefingPrefab
         ((RectTransform)credit.transform).sizeDelta = new Vector2(700, 18);
 
         var message = Label(c, "Message", "Loading map...", 18, TextFaint, TextAlignmentOptions.Center);
-        message.enableWordWrapping = true;
+        message.textWrappingMode = TextWrappingModes.Normal;
         message.overflowMode = TextOverflowModes.Overflow;
         Stretch(message.gameObject);
 
@@ -921,7 +921,7 @@ public static class CreateBriefingPrefab
     private static GameObject RightEmpty(Transform parent, string name, string text)
     {
         var t = Label(parent, name, text, 13, TextDim, TextAlignmentOptions.TopLeft);
-        t.enableWordWrapping = true;
+        t.textWrappingMode = TextWrappingModes.Normal;
         t.overflowMode = TextOverflowModes.Overflow;
         t.margin = new Vector4(12, 10, 12, 14);
         return t.gameObject;
@@ -1058,7 +1058,7 @@ public static class CreateBriefingPrefab
         HLayout(head, 0, 0, 0, 0, 6, TextAnchor.MiddleLeft, false, false);
         var title = Label(head.transform, "Title", "Quest name", 13.5f, TextBright, TextAlignmentOptions.Left);
         title.fontStyle = FontStyles.Bold;
-        title.enableWordWrapping = true;
+        title.textWrappingMode = TextWrappingModes.Normal;
         title.overflowMode = TextOverflowModes.Overflow;
         Layout(title.gameObject, flexW: 1, minW: 0);
         RuleRow(b.transform, "RuleRow", "Weapon", "B&T MP9 9x19 submachine gun", "equipped", "+21 more", false).SetActive(false);
@@ -1097,7 +1097,7 @@ public static class CreateBriefingPrefab
         var r = Child(parent, name);
         HLayout(r, 0, 0, 0, 0, 6, TextAnchor.UpperLeft, false, false);
         var l = Label(r.transform, "Label", label, 12.5f, TextDim, TextAlignmentOptions.TopLeft);
-        l.enableWordWrapping = true;
+        l.textWrappingMode = TextWrappingModes.Normal;
         l.overflowMode = TextOverflowModes.Overflow;
         Layout(l.gameObject, prefW: 68, minW: 68, flexW: 0);
         var value = Child(r.transform, "Value");
@@ -1107,7 +1107,7 @@ public static class CreateBriefingPrefab
         HLayout(lineRow, 0, 0, 0, 0, 5, TextAnchor.UpperLeft, false, false);
         MarkImage(lineRow.transform, "Mark", MarkOkFile, HaveGreen, RuleLineH);
         var leadText = Label(lineRow.transform, "Lead", lead, 12.5f, HaveGreen, TextAlignmentOptions.TopLeft);
-        leadText.enableWordWrapping = true;
+        leadText.textWrappingMode = TextWrappingModes.Normal;
         leadText.overflowMode = TextOverflowModes.Overflow;
         Layout(leadText.gameObject, flexW: 1, minW: 0);
         var tagText = Label(lineRow.transform, "Tag", tag ?? "equipped", 11, TextDim, TextAlignmentOptions.TopLeft);
@@ -1166,7 +1166,7 @@ public static class CreateBriefingPrefab
         var l = Label(r.transform, "Label", label, 12.5f, TextDim, TextAlignmentOptions.TopLeft);
         Layout(l.gameObject, prefW: 68, minW: 68, flexW: 0);
         var t = Label(r.transform, "Text", text, 12.5f, TextMain, TextAlignmentOptions.TopLeft);
-        t.enableWordWrapping = true;
+        t.textWrappingMode = TextWrappingModes.Normal;
         t.overflowMode = TextOverflowModes.Overflow;
         Layout(t.gameObject, flexW: 1, minW: 0);
         return r;
@@ -1194,7 +1194,7 @@ public static class CreateBriefingPrefab
                  })
         {
             var t = Label(tip.transform, name, text, size, color, TextAlignmentOptions.TopLeft);
-            t.enableWordWrapping = true;
+            t.textWrappingMode = TextWrappingModes.Normal;
             t.overflowMode = TextOverflowModes.Overflow;
         }
         tip.SetActive(false);
@@ -1342,7 +1342,7 @@ public static class CreateBriefingPrefab
         t.fontSize = size;
         t.color = color;
         t.alignment = align;
-        t.enableWordWrapping = false;
+        t.textWrappingMode = TextWrappingModes.NoWrap;
         t.overflowMode = TextOverflowModes.Ellipsis;
         t.raycastTarget = false; // 버튼 바탕이 클릭을 받게
         return t;
