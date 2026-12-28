@@ -51,7 +51,7 @@ public class QuestGoalFlagsTests
 
         Assert.Equal(new[] { "x", "z" }, m.Ready.Rows.Select(r => r.QuestId));
         Assert.Equal(new[] { true, false }, m.Ready.Rows.Select(r => r.Kappa));
-        Assert.True(m.Ready.Rows.All(r => r.HandInReady)); // 손 아이콘을 붙여도 표시는 그대로
+        Assert.True(m.Ready.Rows.All(r => r.HandInReady)); // 제출 아이콘을 붙여도 표시는 그대로
         var l = Assert.Single(m.TurnIn.Rows);
         Assert.True(l.Lightkeeper);
         Assert.False(l.Kappa);

@@ -1,32 +1,40 @@
 using System;
-using EFT.Quests;
+using EFT.UI;
 using EFT.UI.DragAndDrop;
 using UnityEngine;
 
 namespace Briefing.Game;
 
 // 게임 내장 아이콘.
-// 손 아이콘은 QuestListItem 이 _typeIcon 에 쓰는 퀘스트 종류 아이콘 중 PickUp 이다(UI Fixes 모드가 쓰는 그림과 같지만 그 모드는 필요 없다).
 // 못 찾으면 아이콘만 빠진다.
 internal static class GameIcons
 {
-    private static Sprite _hand;
-    private static bool _handFailed;
+    private static Sprite _handInReady;
+    private static bool _handInWarned;
+    private static float _nextHandInSearch;
 
-    internal static Sprite Hand()
+    // "제출 가능" 아이콘. 상인 임무 목록 줄(QuestListItemView)이 낼 아이템이 있는 퀘스트에 띄우는 그림이다. 못 찾으면 5초 뒤 다시 찾는다.
+    internal static Sprite HandInReady()
     {
-        if (_hand != null || _handFailed) return _hand;
+        if (_handInReady != null || Time.realtimeSinceStartup < _nextHandInSearch) return _handInReady;
+        _nextHandInSearch = Time.realtimeSinceStartup + 5f;
         try
         {
-            _hand = EFTHardSettings.Instance.StaticIcons.QuestIconTypeSprites[EQuestIconType.PickUp];
-            if (_hand == null) throw new InvalidOperationException("quest icon sprite is null");
+            foreach (var item in Resources.FindObjectsOfTypeAll<QuestListItemView>())
+            {
+                if (item == null || item._handoverStatusSprite == null) continue;
+                _handInReady = item._handoverStatusSprite;
+                Log.Info($"briefing hand-in icon: {_handInReady.name} {_handInReady.rect.width}x{_handInReady.rect.height}");
+                return _handInReady;
+            }
+            if (!_handInWarned) Log.Warn("briefing hand-in icon not found (will retry)");
         }
         catch (Exception e)
         {
-            _handFailed = true;
-            Log.Warn($"briefing hand icon unavailable: {e.Message}");
+            if (!_handInWarned) Log.Warn($"briefing hand-in icon lookup failed: {e.Message}");
         }
-        return _hand;
+        _handInWarned = true;
+        return null;
     }
 
     // 칸 오른쪽 아래의 FIR 동그라미와 퀘스트 아이템 아이콘. 보관함 격자와 같은 그림을 QuestItemViewPanel 의

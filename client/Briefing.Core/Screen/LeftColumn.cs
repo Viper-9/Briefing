@@ -57,7 +57,7 @@ public sealed class QuestRow
     public string TraderInitial { get; }
     public string Progress { get; }
     public float? Fraction { get; }
-    // 지금 건네줄 수 있는 목표가 있으면 이름 옆에 손 아이콘을 붙인다.
+    // 지금 건네줄 수 있는 목표가 있으면 이름 옆에 제출 아이콘을 붙인다.
     public bool HandInReady { get; }
     // 카파·등대지기 해금 선행이면 상인 얼굴 모서리에 배지를 붙인다.
     public bool Kappa { get; }
