@@ -19,6 +19,9 @@ internal sealed class GearReader
     // 착용으로 보지 않는 슬롯
     private static readonly EquipmentSlot[] NotWorn = { EquipmentSlot.SecuredContainer, EquipmentSlot.Pockets, EquipmentSlot.Dogtag };
 
+    private static readonly Func<Item, IContainer, bool> Everything = (item, container) => true;
+    private static readonly Func<Item, IContainer, bool> SlotsOnly = (item, container) => container is Slot;
+
     private readonly Func<Profile> _profile;
     private HashSet<string> _stash;          // 못 읽었거나 레이드 중이면 null
     private HashSet<string> _stashCalibers;
@@ -37,7 +40,7 @@ internal sealed class GearReader
         _stashCalibers = null;
         try
         {
-            if (TasksPanel.InRaid())
+            if (RaidInfo.InRaid())
             {
                 var inventory = _profile()?.Inventory;
                 if (!_stashRaidLogged)
@@ -50,13 +53,13 @@ internal sealed class GearReader
             var stash = _profile()?.Inventory?.Stash;
             if (stash == null) throw new InvalidOperationException("no stash");
             var clock = Stopwatch.StartNew();
-            var items = new List<Item>();
-            Item.TraverseTree(stash, items, (item, container) => true);
+            var items = new Il2CppSystem.Collections.Generic.List<Item>();
+            Item.TraverseTree(stash, items, Everything);
             var tpls = new HashSet<string>();
             var calibers = new HashSet<string>();
             foreach (var item in items)
             {
-                if (item == null || item == stash) continue;
+                if (item == null || item.Pointer == stash.Pointer) continue;
                 tpls.Add(item.StringTemplateId);
                 var caliber = CaliberOf(item);
                 if (caliber != null) calibers.Add(caliber);
@@ -88,9 +91,9 @@ internal sealed class GearReader
             {
                 var item = equipment.GetSlot(slot)?.ContainedItem;
                 if (item == null) continue;
-                var parts = new List<Item>();
-                Item.TraverseTree(item, parts, (i, container) => container is Slot);
-                var mods = parts.Where(p => p != null && p != item).ToList();
+                var parts = new Il2CppSystem.Collections.Generic.List<Item>();
+                Item.TraverseTree(item, parts, SlotsOnly);
+                var mods = parts.Where(p => p != null && p.Pointer != item.Pointer).ToList();
                 weapons.Add(new EquippedWeapon(slot, item.StringTemplateId, CaliberOf(item),
                     new HashSet<string>(mods.Select(p => p.StringTemplateId)), mods.Select(PartOf).ToList(), MountableOf(item)));
             }
@@ -100,8 +103,8 @@ internal sealed class GearReader
                 if (NotWorn.Contains(slot)) continue;
                 var item = equipment.GetSlot(slot)?.ContainedItem;
                 if (item == null) continue;
-                var parts = new List<Item>();
-                Item.TraverseTree(item, parts, (i, container) => container is Slot); // 방탄판·부착물까지, 격자 안 내용물은 빼고
+                var parts = new Il2CppSystem.Collections.Generic.List<Item>();
+                Item.TraverseTree(item, parts, SlotsOnly); // 방탄판·부착물까지, 격자 안 내용물은 빼고
                 foreach (var p in parts) if (p != null) worn.Add(p.StringTemplateId);
             }
             return new EquippedGear(weapons, worn);

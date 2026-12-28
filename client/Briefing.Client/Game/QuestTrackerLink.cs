@@ -3,7 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using BepInEx.Bootstrap;
+using BepInEx.Unity.IL2CPP;
 using EFT;
 using EFT.Quests;
 using EFT.UI;
@@ -108,7 +108,7 @@ internal sealed class QuestTrackerLink
         _resolved = true;
         try
         {
-            if (!Chainloader.PluginInfos.TryGetValue(PluginGuid, out var info) || info?.Instance == null)
+            if (!IL2CPPChainloader.Instance.Plugins.TryGetValue(PluginGuid, out var info) || info?.Instance == null)
             {
                 Log.Info("QuestTracker not loaded; tracking in the briefing is off");
                 return null;

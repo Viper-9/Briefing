@@ -1,17 +1,16 @@
 using System;
 using Comfort.Common;
 using EFT;
-using EFT.UI;
 
 namespace Briefing.Game;
 
-// TasksPanel.InRaid() 는 지금 게임이 LocalGame 인지 본다. 메뉴와 은신처에서는 거짓.
+// InGameStatus.InRaid 는 메뉴와 은신처에서 거짓이다.
 // 못 읽으면 레이드 밖으로 본다. 요청과 미리 그려 두기가 도는 편이 화면이 비는 것보다 낫다.
 internal static class RaidInfo
 {
     internal static bool InRaid()
     {
-        try { return TasksPanel.InRaid(); }
+        try { return InGameStatus.InRaid; }
         catch (Exception) { return false; }
     }
 

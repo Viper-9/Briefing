@@ -5,8 +5,8 @@ using System.Threading;
 using System.Threading.Tasks;
 using Briefing.Core.Fetch;
 using EFT;
-using SPT.Common.Http;
-using SPT.Common.Utils;
+using SPTushonka.Common.Http;
+using SPTushonka.Common.Utils;
 
 namespace Briefing.Net;
 

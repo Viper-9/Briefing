@@ -3,6 +3,7 @@ using EFT.HandBook;
 using EFT.InventoryLogic;
 using EFT.UI;
 using EFT.UI.Ragfair;
+using SPTushonka.GameClasses;
 using UnityEngine;
 
 namespace Briefing.Game;
@@ -13,25 +14,24 @@ internal static class FleaMenu
 {
     internal static void Show(Item item, Vector2 position)
     {
-        if (item == null || item.QuestItem || TasksPanel.InRaid()) return;
+        if (item == null || item.QuestItem || RaidInfo.InRaid()) return;
         var ui = ItemUiContext.Instance;
         if (ui == null) return;
-        var interactions = new Interactions(new DefaultItemContext(item, EItemViewType.Handbook), ui);
+        var interactions = new FleaInteractions(new DefaultItemContext(item, EItemViewType.Handbook), ui);
         if (!interactions.AllInteractions.Any(interactions.IsActive)) return;
         ui.ContextMenu.Show(position, interactions, null, item);
     }
+}
 
-    // 플리마켓을 닫으면 게임이 기억하는 탭이 열리므로, 검색을 누를 때 브리핑 탭 복귀를 요청해 둔다.
-    private sealed class Interactions : HandbookContextInteractions
+// 플리마켓을 닫으면 게임이 기억하는 탭이 열리므로, 검색을 누를 때 브리핑 탭 복귀를 요청해 둔다.
+[GameClass]
+public partial class FleaInteractions : HandbookContextInteractions
+{
+    public partial FleaInteractions(ItemContext itemContext, ItemUiContext itemUiContext);
+
+    public override void Search(RagfairSearch ragfairSearch)
     {
-        internal Interactions(ItemContext context, ItemUiContext ui) : base(context, ui)
-        {
-        }
-
-        public override void Search(RagfairSearch ragfairSearch)
-        {
-            TraderJump.RequestReturn();
-            base.Search(ragfairSearch);
-        }
+        TraderJump.RequestReturn();
+        base.Search(ragfairSearch);
     }
 }
